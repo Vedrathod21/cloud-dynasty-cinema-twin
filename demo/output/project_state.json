@@ -1,0 +1,727 @@
+{
+  "id": "proj_067f0673",
+  "title": "Echoes of the Void",
+  "genre": "sci-fi",
+  "target_runtime_min": 8.0,
+  "style_notes": "Cinematic neo-noir, volumetric lighting, anamorphic lens, muted cyan-gold palette",
+  "resolution": "1080p",
+  "ai_model_tier": "pro",
+  "num_scenes_target": 5,
+  "scenes": [
+    {
+      "id": "sc_fb4a8d3a",
+      "number": 1,
+      "title": "Awakening in the Drift",
+      "description": "Kael wakes in a drifting freighter",
+      "location": "Freighter Bridge",
+      "time_of_day": "night",
+      "estimated_runtime_sec": 18.5,
+      "shots": [
+        {
+          "id": "sh_d26b992e",
+          "scene_id": "sc_fb4a8d3a",
+          "shot_number": 1,
+          "shot_type": "wide",
+          "description": "Wide establishing of derelict freighter against nebula",
+          "duration_sec": 6.0,
+          "complexity": "medium",
+          "has_vfx": true,
+          "has_dialogue": false,
+          "has_action": false,
+          "characters": [],
+          "props": [],
+          "location": "Space",
+          "lighting_notes": "",
+          "camera_notes": "",
+          "difficulty_score": 35.0,
+          "estimated_gen_time_min": 6.56,
+          "estimated_gpu_hours": 0.35,
+          "continuity_risk": 0.28,
+          "notes": []
+        },
+        {
+          "id": "sh_c5551c39",
+          "scene_id": "sc_fb4a8d3a",
+          "shot_number": 2,
+          "shot_type": "medium",
+          "description": "Kael sits up, helmet on console",
+          "duration_sec": 4.0,
+          "complexity": "medium",
+          "has_vfx": false,
+          "has_dialogue": false,
+          "has_action": false,
+          "characters": [
+            "char_d9ff20b1"
+          ],
+          "props": [
+            "prop_bbfed2ec"
+          ],
+          "location": "Freighter Bridge",
+          "lighting_notes": "",
+          "camera_notes": "",
+          "difficulty_score": 25.0,
+          "estimated_gen_time_min": 4.69,
+          "estimated_gpu_hours": 0.25,
+          "continuity_risk": 0.35,
+          "notes": []
+        },
+        {
+          "id": "sh_4a3a2be1",
+          "scene_id": "sc_fb4a8d3a",
+          "shot_number": 3,
+          "shot_type": "close-up",
+          "description": "Kael's cybernetic eye activates",
+          "duration_sec": 3.5,
+          "complexity": "high",
+          "has_vfx": true,
+          "has_dialogue": false,
+          "has_action": false,
+          "characters": [
+            "char_d9ff20b1"
+          ],
+          "props": [],
+          "location": "Freighter Bridge",
+          "lighting_notes": "",
+          "camera_notes": "",
+          "difficulty_score": 63.0,
+          "estimated_gen_time_min": 10.5,
+          "estimated_gpu_hours": 0.56,
+          "continuity_risk": 0.45,
+          "notes": []
+        },
+        {
+          "id": "sh_23b609e9",
+          "scene_id": "sc_fb4a8d3a",
+          "shot_number": 4,
+          "shot_type": "over-shoulder",
+          "description": "Kael looks at cracked data crystal",
+          "duration_sec": 5.0,
+          "complexity": "medium",
+          "has_vfx": false,
+          "has_dialogue": false,
+          "has_action": false,
+          "characters": [
+            "char_d9ff20b1"
+          ],
+          "props": [
+            "prop_22aaa158"
+          ],
+          "location": "Freighter Bridge",
+          "lighting_notes": "",
+          "camera_notes": "",
+          "difficulty_score": 35.0,
+          "estimated_gen_time_min": 4.69,
+          "estimated_gpu_hours": 0.25,
+          "continuity_risk": 0.35,
+          "notes": []
+        }
+      ],
+      "characters": [
+        "char_d9ff20b1"
+      ],
+      "props": [
+        "prop_bbfed2ec",
+        "prop_22aaa158"
+      ],
+      "complexity": "medium",
+      "continuity_notes": [],
+      "risk_flags": []
+    },
+    {
+      "id": "sc_cd0a2e4c",
+      "number": 2,
+      "title": "First Contact",
+      "description": "Nyx appears as hologram",
+      "location": "Freighter Bridge",
+      "time_of_day": "night",
+      "estimated_runtime_sec": 20.0,
+      "shots": [
+        {
+          "id": "sh_0ddff6fd",
+          "scene_id": "sc_cd0a2e4c",
+          "shot_number": 1,
+          "shot_type": "medium",
+          "description": "Holographic Nyx materializes",
+          "duration_sec": 5.0,
+          "complexity": "high",
+          "has_vfx": true,
+          "has_dialogue": false,
+          "has_action": false,
+          "characters": [
+            "char_d9ff20b1",
+            "char_cdd516d0"
+          ],
+          "props": [],
+          "location": "Freighter Bridge",
+          "lighting_notes": "",
+          "camera_notes": "",
+          "difficulty_score": 55.0,
+          "estimated_gen_time_min": 10.5,
+          "estimated_gpu_hours": 0.56,
+          "continuity_risk": 0.45,
+          "notes": []
+        },
+        {
+          "id": "sh_78d7c99e",
+          "scene_id": "sc_cd0a2e4c",
+          "shot_number": 2,
+          "shot_type": "close-up",
+          "description": "Nyx speaks \u2014 dialogue about the crystal",
+          "duration_sec": 8.0,
+          "complexity": "high",
+          "has_vfx": true,
+          "has_dialogue": true,
+          "has_action": false,
+          "characters": [
+            "char_cdd516d0"
+          ],
+          "props": [],
+          "location": "Freighter Bridge",
+          "lighting_notes": "",
+          "camera_notes": "",
+          "difficulty_score": 68.0,
+          "estimated_gen_time_min": 14.0,
+          "estimated_gpu_hours": 0.747,
+          "continuity_risk": 0.4,
+          "notes": []
+        },
+        {
+          "id": "sh_f72f9c6d",
+          "scene_id": "sc_cd0a2e4c",
+          "shot_number": 3,
+          "shot_type": "over-shoulder",
+          "description": "Kael reacts, reaches for crystal",
+          "duration_sec": 4.0,
+          "complexity": "medium",
+          "has_vfx": false,
+          "has_dialogue": false,
+          "has_action": false,
+          "characters": [
+            "char_d9ff20b1",
+            "char_cdd516d0"
+          ],
+          "props": [
+            "prop_22aaa158"
+          ],
+          "location": "Freighter Bridge",
+          "lighting_notes": "",
+          "camera_notes": "",
+          "difficulty_score": 35.0,
+          "estimated_gen_time_min": 4.69,
+          "estimated_gpu_hours": 0.25,
+          "continuity_risk": 0.35,
+          "notes": []
+        },
+        {
+          "id": "sh_de61b54c",
+          "scene_id": "sc_cd0a2e4c",
+          "shot_number": 4,
+          "shot_type": "extreme-close-up",
+          "description": "Crystal pulses with light",
+          "duration_sec": 3.0,
+          "complexity": "high",
+          "has_vfx": true,
+          "has_dialogue": false,
+          "has_action": false,
+          "characters": [],
+          "props": [
+            "prop_22aaa158"
+          ],
+          "location": "Freighter Bridge",
+          "lighting_notes": "",
+          "camera_notes": "",
+          "difficulty_score": 79.0,
+          "estimated_gen_time_min": 10.5,
+          "estimated_gpu_hours": 0.56,
+          "continuity_risk": 0.52,
+          "notes": []
+        }
+      ],
+      "characters": [
+        "char_d9ff20b1",
+        "char_cdd516d0"
+      ],
+      "props": [
+        "prop_22aaa158"
+      ],
+      "complexity": "high",
+      "continuity_notes": [],
+      "risk_flags": []
+    },
+    {
+      "id": "sc_a3b3e327",
+      "number": 3,
+      "title": "Voss Intercept",
+      "description": "Military cruiser appears",
+      "location": "Space / Bridge",
+      "time_of_day": "night",
+      "estimated_runtime_sec": 23.0,
+      "shots": [
+        {
+          "id": "sh_1f6c707b",
+          "scene_id": "sc_a3b3e327",
+          "shot_number": 1,
+          "shot_type": "aerial",
+          "description": "Cruiser emerges from warp",
+          "duration_sec": 5.0,
+          "complexity": "extreme",
+          "has_vfx": true,
+          "has_dialogue": false,
+          "has_action": true,
+          "characters": [],
+          "props": [],
+          "location": "Space / Bridge",
+          "lighting_notes": "",
+          "camera_notes": "",
+          "difficulty_score": 100.0,
+          "estimated_gen_time_min": 20.51,
+          "estimated_gpu_hours": 1.094,
+          "continuity_risk": 0.4,
+          "notes": []
+        },
+        {
+          "id": "sh_541ecf50",
+          "scene_id": "sc_a3b3e327",
+          "shot_number": 2,
+          "shot_type": "tracking",
+          "description": "Kael runs through corridor to escape pod",
+          "duration_sec": 7.0,
+          "complexity": "high",
+          "has_vfx": false,
+          "has_dialogue": false,
+          "has_action": true,
+          "characters": [
+            "char_d9ff20b1"
+          ],
+          "props": [],
+          "location": "Space / Bridge",
+          "lighting_notes": "",
+          "camera_notes": "",
+          "difficulty_score": 100.0,
+          "estimated_gen_time_min": 10.94,
+          "estimated_gpu_hours": 0.583,
+          "continuity_risk": 0.35,
+          "notes": []
+        },
+        {
+          "id": "sh_6c6dd419",
+          "scene_id": "sc_a3b3e327",
+          "shot_number": 3,
+          "shot_type": "medium",
+          "description": "Commander Voss on bridge, issues order",
+          "duration_sec": 6.0,
+          "complexity": "medium",
+          "has_vfx": false,
+          "has_dialogue": true,
+          "has_action": false,
+          "characters": [
+            "char_b9487445"
+          ],
+          "props": [],
+          "location": "Space / Bridge",
+          "lighting_notes": "",
+          "camera_notes": "",
+          "difficulty_score": 25.0,
+          "estimated_gen_time_min": 4.69,
+          "estimated_gpu_hours": 0.25,
+          "continuity_risk": 0.18,
+          "notes": []
+        },
+        {
+          "id": "sh_dcad1d03",
+          "scene_id": "sc_a3b3e327",
+          "shot_number": 4,
+          "shot_type": "handheld",
+          "description": "Escape pod jettisons \u2014 chaotic",
+          "duration_sec": 5.0,
+          "complexity": "extreme",
+          "has_vfx": true,
+          "has_dialogue": false,
+          "has_action": true,
+          "characters": [
+            "char_d9ff20b1"
+          ],
+          "props": [],
+          "location": "Space / Bridge",
+          "lighting_notes": "",
+          "camera_notes": "",
+          "difficulty_score": 100.0,
+          "estimated_gen_time_min": 20.51,
+          "estimated_gpu_hours": 1.094,
+          "continuity_risk": 0.45,
+          "notes": []
+        }
+      ],
+      "characters": [
+        "char_d9ff20b1",
+        "char_b9487445"
+      ],
+      "props": [],
+      "complexity": "extreme",
+      "continuity_notes": [],
+      "risk_flags": []
+    },
+    {
+      "id": "sc_c347ba09",
+      "number": 4,
+      "title": "Memory Fragment",
+      "description": "Crystal triggers vision",
+      "location": "Escape Pod",
+      "time_of_day": "night",
+      "estimated_runtime_sec": 17.0,
+      "shots": [
+        {
+          "id": "sh_91f4de86",
+          "scene_id": "sc_c347ba09",
+          "shot_number": 1,
+          "shot_type": "close-up",
+          "description": "Kael inserts crystal into helmet",
+          "duration_sec": 4.0,
+          "complexity": "high",
+          "has_vfx": true,
+          "has_dialogue": false,
+          "has_action": false,
+          "characters": [
+            "char_d9ff20b1"
+          ],
+          "props": [
+            "prop_bbfed2ec",
+            "prop_22aaa158"
+          ],
+          "location": "Escape Pod",
+          "lighting_notes": "",
+          "camera_notes": "",
+          "difficulty_score": 63.0,
+          "estimated_gen_time_min": 10.5,
+          "estimated_gpu_hours": 0.56,
+          "continuity_risk": 0.57,
+          "notes": []
+        },
+        {
+          "id": "sh_5e30520d",
+          "scene_id": "sc_c347ba09",
+          "shot_number": 2,
+          "shot_type": "pov",
+          "description": "Vision sequence \u2014 flash of past war",
+          "duration_sec": 9.0,
+          "complexity": "extreme",
+          "has_vfx": true,
+          "has_dialogue": false,
+          "has_action": true,
+          "characters": [],
+          "props": [],
+          "location": "Escape Pod",
+          "lighting_notes": "",
+          "camera_notes": "",
+          "difficulty_score": 100.0,
+          "estimated_gen_time_min": 30.76,
+          "estimated_gpu_hours": 1.641,
+          "continuity_risk": 0.4,
+          "notes": []
+        },
+        {
+          "id": "sh_adf034cb",
+          "scene_id": "sc_c347ba09",
+          "shot_number": 3,
+          "shot_type": "close-up",
+          "description": "Kael removes helmet, changed",
+          "duration_sec": 4.0,
+          "complexity": "medium",
+          "has_vfx": false,
+          "has_dialogue": false,
+          "has_action": false,
+          "characters": [
+            "char_d9ff20b1"
+          ],
+          "props": [
+            "prop_bbfed2ec"
+          ],
+          "location": "Escape Pod",
+          "lighting_notes": "",
+          "camera_notes": "",
+          "difficulty_score": 30.0,
+          "estimated_gen_time_min": 4.69,
+          "estimated_gpu_hours": 0.25,
+          "continuity_risk": 0.35,
+          "notes": []
+        }
+      ],
+      "characters": [
+        "char_d9ff20b1"
+      ],
+      "props": [
+        "prop_bbfed2ec",
+        "prop_22aaa158"
+      ],
+      "complexity": "high",
+      "continuity_notes": [],
+      "risk_flags": []
+    },
+    {
+      "id": "sc_7a560aec",
+      "number": 5,
+      "title": "Into the Void",
+      "description": "Pod drifts toward unknown signal",
+      "location": "Space",
+      "time_of_day": "night",
+      "estimated_runtime_sec": 18.0,
+      "shots": [
+        {
+          "id": "sh_554909b0",
+          "scene_id": "sc_7a560aec",
+          "shot_number": 1,
+          "shot_type": "wide",
+          "description": "Pod against vast nebula, signal beacon",
+          "duration_sec": 7.0,
+          "complexity": "medium",
+          "has_vfx": true,
+          "has_dialogue": false,
+          "has_action": false,
+          "characters": [],
+          "props": [],
+          "location": "Space",
+          "lighting_notes": "",
+          "camera_notes": "",
+          "difficulty_score": 35.0,
+          "estimated_gen_time_min": 7.66,
+          "estimated_gpu_hours": 0.408,
+          "continuity_risk": 0.28,
+          "notes": []
+        },
+        {
+          "id": "sh_01723962",
+          "scene_id": "sc_7a560aec",
+          "shot_number": 2,
+          "shot_type": "medium",
+          "description": "Kael at controls, determined",
+          "duration_sec": 5.0,
+          "complexity": "low",
+          "has_vfx": false,
+          "has_dialogue": false,
+          "has_action": false,
+          "characters": [
+            "char_d9ff20b1"
+          ],
+          "props": [],
+          "location": "Space",
+          "lighting_notes": "",
+          "camera_notes": "",
+          "difficulty_score": 17.5,
+          "estimated_gen_time_min": 3.28,
+          "estimated_gpu_hours": 0.175,
+          "continuity_risk": 0.23,
+          "notes": []
+        },
+        {
+          "id": "sh_ab295891",
+          "scene_id": "sc_7a560aec",
+          "shot_number": 3,
+          "shot_type": "wide",
+          "description": "Final pull-back into infinite space",
+          "duration_sec": 6.0,
+          "complexity": "medium",
+          "has_vfx": true,
+          "has_dialogue": false,
+          "has_action": false,
+          "characters": [],
+          "props": [],
+          "location": "Space",
+          "lighting_notes": "",
+          "camera_notes": "",
+          "difficulty_score": 35.0,
+          "estimated_gen_time_min": 6.56,
+          "estimated_gpu_hours": 0.35,
+          "continuity_risk": 0.28,
+          "notes": []
+        }
+      ],
+      "characters": [
+        "char_d9ff20b1"
+      ],
+      "props": [],
+      "complexity": "medium",
+      "continuity_notes": [],
+      "risk_flags": []
+    }
+  ],
+  "characters": [
+    {
+      "id": "char_d9ff20b1",
+      "name": "Kael",
+      "description": "Lone pilot, weathered, cybernetic left eye",
+      "continuity_notes": [],
+      "appearance_consistency_score": 1.0
+    },
+    {
+      "id": "char_cdd516d0",
+      "name": "Nyx",
+      "description": "AI entity manifested as holographic woman",
+      "continuity_notes": [],
+      "appearance_consistency_score": 1.0
+    },
+    {
+      "id": "char_b9487445",
+      "name": "Commander Voss",
+      "description": "Antagonist, rigid military bearing",
+      "continuity_notes": [],
+      "appearance_consistency_score": 1.0
+    }
+  ],
+  "props": [
+    {
+      "id": "prop_bbfed2ec",
+      "name": "Neural Interface Helmet",
+      "description": "Critical continuity item",
+      "critical": true
+    },
+    {
+      "id": "prop_22aaa158",
+      "name": "Cracked Data Crystal",
+      "description": "Plot device",
+      "critical": true
+    },
+    {
+      "id": "prop_bf4beae2",
+      "name": "Plasma Pistol",
+      "description": "Weapon",
+      "critical": false
+    }
+  ],
+  "budget_lines": [
+    {
+      "category": "AI Compute",
+      "item": "GPU Hours (pro)",
+      "quantity": 9.932,
+      "unit_cost": 2.5,
+      "total": 24.83,
+      "notes": "Resolution: 1080p",
+      "is_ai_compute": true
+    },
+    {
+      "category": "Human Creative",
+      "item": "Producer / Showrunner",
+      "quantity": 9.200000000000001,
+      "unit_cost": 800,
+      "total": 7360.0,
+      "notes": "Oversight & creative direction",
+      "is_ai_compute": false
+    },
+    {
+      "category": "Human Creative",
+      "item": "Editor / Continuity",
+      "quantity": 13.799999999999999,
+      "unit_cost": 600,
+      "total": 8280.0,
+      "notes": "Assembly + continuity supervision",
+      "is_ai_compute": false
+    },
+    {
+      "category": "Human Creative",
+      "item": "VFX / Look Supervisor",
+      "quantity": 6.8999999999999995,
+      "unit_cost": 750,
+      "total": 5175.0,
+      "notes": "AI VFX quality control",
+      "is_ai_compute": false
+    },
+    {
+      "category": "AI Operations",
+      "item": "Prompt Engineering & Iteration",
+      "quantity": 20,
+      "unit_cost": 80,
+      "total": 1600,
+      "notes": "Shot-level prompting, seed control, consistency passes",
+      "is_ai_compute": false
+    },
+    {
+      "category": "Infrastructure",
+      "item": "Storage & Media Management (1 month)",
+      "quantity": 0.5,
+      "unit_cost": 25,
+      "total": 12.5,
+      "notes": "",
+      "is_ai_compute": false
+    },
+    {
+      "category": "Overhead",
+      "item": "Project Setup & Licensing Buffer",
+      "quantity": 1,
+      "unit_cost": 1500,
+      "total": 1500,
+      "notes": "Software, model access, contingency",
+      "is_ai_compute": false
+    }
+  ],
+  "timeline": [
+    {
+      "name": "Pre-Production & Script Lock",
+      "start_day": 0,
+      "duration_days": 3,
+      "dependencies": [],
+      "status": "planned",
+      "notes": "Breakdown, character bible, style frames"
+    },
+    {
+      "name": "Character & Environment Lock",
+      "start_day": 3,
+      "duration_days": 4,
+      "dependencies": [
+        "Pre-Production & Script Lock"
+      ],
+      "status": "planned",
+      "notes": ""
+    },
+    {
+      "name": "Generative Production (AI)",
+      "start_day": 7,
+      "duration_days": 5,
+      "dependencies": [
+        "Character & Environment Lock"
+      ],
+      "status": "planned",
+      "notes": "~9.9 GPU-hours"
+    },
+    {
+      "name": "Continuity & Consistency Passes",
+      "start_day": 12,
+      "duration_days": 4,
+      "dependencies": [
+        "Generative Production (AI)"
+      ],
+      "status": "planned",
+      "notes": ""
+    },
+    {
+      "name": "Editorial & Sound",
+      "start_day": 16,
+      "duration_days": 5,
+      "dependencies": [
+        "Continuity & Consistency Passes"
+      ],
+      "status": "planned",
+      "notes": ""
+    },
+    {
+      "name": "Final QC & Delivery",
+      "start_day": 21,
+      "duration_days": 2,
+      "dependencies": [
+        "Editorial & Sound"
+      ],
+      "status": "planned",
+      "notes": ""
+    }
+  ],
+  "total_budget": 23952.33,
+  "total_gpu_hours": 9.932,
+  "total_estimated_days": 23,
+  "overall_continuity_risk": 0.369,
+  "overall_difficulty": 55.6,
+  "created_at": "2026-12-18T18:04:53.053306+00:00",
+  "brand": "Cloud Dynasty \u00b7 Cinema Twin",
+  "version": "0.1.0",
+  "metadata": {
+    "agent_risk_level": "MODERATE",
+    "agent_summary": "Cloud Dynasty Cinema Twin has simulated production of \u00abEchoes of the Void\u00bb (sci-fi, ~8 min). Estimated total budget: $23,952 USD \u00b7 Compute load: 9.9 GPU-hours \u00b7 Calendar: 23.0 days. Overall production risk: MODERATE. Moderate risk profile. Proceed with staged generation and mandatory continuity checkpoints after wave-1."
+  }
+}
