@@ -8,6 +8,8 @@ import { StoryboardTab } from './components/StoryboardTab';
 import { DigitalTwinTab } from './components/DigitalTwinTab';
 import { BudgetTab } from './components/BudgetTab';
 import { TimelineTab } from './components/TimelineTab';
+import { VideoPipelineTab } from './components/VideoPipelineTab';
+import { WorkflowTab } from './components/WorkflowTab';
 import { AgentTab } from './components/AgentTab';
 import { ProjectBar } from './components/ProjectBar';
 import type { DigitalTwinReport, ScriptAnalysisResult, SimState } from './types';
@@ -22,6 +24,8 @@ type TabKey =
   | 'twin'
   | 'budget'
   | 'timeline'
+  | 'video'
+  | 'workflow'
   | 'agent';
 
 const TABS: Array<{ key: TabKey; label: string }> = [
@@ -34,6 +38,8 @@ const TABS: Array<{ key: TabKey; label: string }> = [
   { key: 'twin', label: 'Digital Twin' },
   { key: 'budget', label: 'Budget' },
   { key: 'timeline', label: 'Timeline' },
+  { key: 'video', label: 'Video' },
+  { key: 'workflow', label: 'Workflow' },
   { key: 'agent', label: 'Agent' },
 ];
 
@@ -531,15 +537,88 @@ export default function App() {
         {tab === 'timeline' && (
           <TimelineTab project={project} digitalTwin={state.digitalTwin} />
         )}
+        {tab === 'video' && (
+          <VideoPipelineTab
+            key={project.id}
+            project={project}
+            storyboard={state.storyboard}
+            providers={state.videoProviders ?? []}
+            onCreateJob={async (payload) => {
+              const res = await fetchJson('/api/video/jobs', {
+                method: 'POST',
+                body: JSON.stringify(payload),
+              });
+              applyState(res.state);
+              notify(
+                res.job.status === 'failed'
+                  ? res.job.error_message || 'Job failed'
+                  : `Queued ${res.job.shot_ref} (v${res.job.version})`,
+                res.job.status === 'failed',
+              );
+            }}
+            onRetryJob={async (jobId) => {
+              const res = await fetchJson(`/api/video/jobs/${jobId}/retry`, { method: 'POST' });
+              applyState(res.state);
+              notify(
+                res.job.status === 'failed'
+                  ? res.job.error_message || 'Retry failed'
+                  : `Retried ${res.job.shot_ref} (v${res.job.version})`,
+                res.job.status === 'failed',
+              );
+            }}
+            onUpdateJob={(jobId, patch) =>
+              mutate(`/api/video/jobs/${jobId}`, { method: 'PUT', body: JSON.stringify(patch) }, 'Video job updated.')
+            }
+            onDeleteJob={(jobId) =>
+              mutate(`/api/video/jobs/${jobId}`, { method: 'DELETE' }, 'Video job removed.')
+            }
+          />
+        )}
+        {tab === 'workflow' && (
+          <WorkflowTab
+            project={project}
+            onSeedWorkflow={() => mutate('/api/workflow/seed', { method: 'POST' }, 'Starter workflow created.')}
+            onAddTask={(payload) =>
+              mutate('/api/workflow/tasks', { method: 'POST', body: JSON.stringify(payload) }, 'Task added.')
+            }
+            onUpdateTask={(taskId, patch) =>
+              mutate(`/api/workflow/tasks/${taskId}`, { method: 'PUT', body: JSON.stringify(patch) })
+            }
+            onDeleteTask={(taskId) => mutate(`/api/workflow/tasks/${taskId}`, { method: 'DELETE' })}
+            onAddMilestone={(payload) =>
+              mutate('/api/workflow/milestones', { method: 'POST', body: JSON.stringify(payload) }, 'Milestone added.')
+            }
+            onUpdateMilestone={(id, patch) =>
+              mutate(`/api/workflow/milestones/${id}`, { method: 'PUT', body: JSON.stringify(patch) })
+            }
+            onDeleteMilestone={(id) => mutate(`/api/workflow/milestones/${id}`, { method: 'DELETE' })}
+            onAddComment={(payload) =>
+              mutate('/api/workflow/comments', { method: 'POST', body: JSON.stringify(payload) }, 'Note posted.')
+            }
+          />
+        )}
         {tab === 'agent' && (
           <AgentTab
+            project={project}
             agentReport={agentReport}
+            providers={state.llmProviders ?? []}
             onStateUpdate={applyState}
-            onLlmChat={async (message, history) => {
+            onLlmChat={async (payload) => {
               return fetchJson('/api/agent/llm-chat', {
                 method: 'POST',
-                body: JSON.stringify({ message, history }),
+                body: JSON.stringify(payload),
               });
+            }}
+            onResolveApproval={async (id, decision) => {
+              const res = await fetchJson(`/api/agent/approvals/${id}/resolve`, {
+                method: 'POST',
+                body: JSON.stringify({ decision }),
+              });
+              notify(decision === 'approved' ? 'Agent change approved.' : 'Agent change rejected.');
+              return res.state;
+            }}
+            onClearHistory={async () => {
+              return fetchJson('/api/agent/history', { method: 'DELETE' });
             }}
             onRunLlmAudit={async () => {
               const res = await fetchJson('/api/agent/llm-audit', { method: 'POST' });

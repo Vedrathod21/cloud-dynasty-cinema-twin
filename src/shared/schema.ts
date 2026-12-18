@@ -235,6 +235,154 @@ export const TimelinePhaseSchema = z.object({
   notes: z.string().max(500).default(''),
 });
 
+// Milestone 5: AI Agent, Video Generation Adapters & Workflow Schemas
+export const LLM_PROVIDER_IDS = [
+  'local_heuristic',
+  'gemini',
+  'openai_compatible',
+  'anthropic_compatible',
+] as const;
+export type LlmProviderId = (typeof LLM_PROVIDER_IDS)[number];
+
+export const AGENT_ROLES = [
+  'line_producer',
+  'script_analyst',
+  'budget_optimizer',
+  'continuity_supervisor',
+  'shot_planner',
+  'risk_analyst',
+  'creative_director',
+] as const;
+export type AgentRole = (typeof AGENT_ROLES)[number];
+
+export const AGENT_ROLE_META: Record<AgentRole, { label: string; focus: string }> = {
+  line_producer: { label: 'Line Producer', focus: 'Overall production execution, schedule & trade-offs' },
+  script_analyst: { label: 'Script Analyst', focus: 'Narrative structure, pacing & breakdown gaps' },
+  budget_optimizer: { label: 'Budget Optimizer', focus: 'Compute tiers, vendor rates & cost reduction' },
+  continuity_supervisor: { label: 'Continuity Supervisor', focus: 'Character DNA, props & location consistency' },
+  shot_planner: { label: 'Shot Planner', focus: 'Camera language, dependencies & multi-pass strategy' },
+  risk_analyst: { label: 'Risk Analyst', focus: 'Bottlenecks, tail risk & retry exposure' },
+  creative_director: { label: 'Creative Director', focus: 'Visual tone, framing & artistic cohesion' },
+};
+
+export const AgentMessageSchema = z.object({
+  id: z.string().max(80),
+  role: z.enum(['user', 'assistant']),
+  text: z.string().max(12000),
+  provider: z.enum(LLM_PROVIDER_IDS).optional(),
+  agent_role: z.enum(AGENT_ROLES).optional(),
+  actions: z.array(z.string().max(500)).default([]),
+  created_at: z.string().max(100),
+  estimated_tokens: z.number().int().min(0).optional(),
+});
+
+export const AgentUsageStatsSchema = z.object({
+  total_requests: z.number().int().min(0).default(0),
+  estimated_input_tokens: z.number().int().min(0).default(0),
+  estimated_output_tokens: z.number().int().min(0).default(0),
+  estimated_cost_usd: z.number().min(0).default(0),
+  by_provider: z.record(z.string(), z.number().int().min(0)).default({}),
+});
+
+export const PendingApprovalSchema = z.object({
+  id: SafeIdSchema,
+  tool_name: z.enum(['update_project_settings', 'add_scene', 'add_shot', 'update_shot']),
+  summary: z.string().max(500),
+  args: z.record(z.string(), z.unknown()),
+  status: z.enum(['pending', 'approved', 'rejected']).default('pending'),
+  agent_role: z.enum(AGENT_ROLES).default('line_producer'),
+  created_at: z.string().max(100),
+  resolved_at: z.string().max(100).optional(),
+});
+
+export const VIDEO_JOB_STATUSES = ['queued', 'submitted', 'failed', 'completed', 'cancelled'] as const;
+export type VideoJobStatus = (typeof VIDEO_JOB_STATUSES)[number];
+
+export const VideoJobSchema = z.object({
+  id: SafeIdSchema,
+  scene_id: SafeIdSchema,
+  shot_id: SafeIdSchema,
+  shot_ref: z.string().max(40),
+  provider_id: z.string().trim().min(1).max(80),
+  prompt: z.string().trim().min(1).max(3000),
+  reference_urls: z.array(SafeHttpUrlSchema).max(10).default([]),
+  duration_sec: z.number().positive().max(300),
+  aspect_ratio: z.enum(ASPECT_RATIOS).default('2.39:1'),
+  resolution: z.enum(RESOLUTIONS).default('1080p'),
+  status: z.enum(VIDEO_JOB_STATUSES).default('queued'),
+  version: z.number().int().min(1).default(1),
+  retry_count: z.number().int().min(0).default(0),
+  estimated_cost_usd: z.number().min(0).default(0),
+  actual_cost_usd: z.number().min(0).default(0),
+  output_url: SafeHttpUrlSchema.optional(),
+  error_message: z.string().max(1000).optional(),
+  provider_job_id: z.string().max(200).optional(),
+  created_at: z.string().max(100),
+  updated_at: z.string().max(100),
+  metadata: z.record(z.string(), z.unknown()).default({}),
+});
+
+export const WORKFLOW_PHASES = [
+  'development',
+  'pre_production',
+  'generation',
+  'vfx_post',
+  'review_delivery',
+] as const;
+export type WorkflowPhase = (typeof WORKFLOW_PHASES)[number];
+
+export const WORKFLOW_TASK_STATUSES = ['todo', 'in_progress', 'blocked', 'review', 'done'] as const;
+export type WorkflowTaskStatus = (typeof WORKFLOW_TASK_STATUSES)[number];
+
+export const WORKFLOW_PRIORITIES = ['low', 'medium', 'high', 'critical'] as const;
+export type WorkflowPriority = (typeof WORKFLOW_PRIORITIES)[number];
+
+export const WorkflowTaskSchema = z.object({
+  id: SafeIdSchema,
+  title: z.string().trim().min(1).max(200),
+  description: z.string().max(1500).default(''),
+  phase: z.enum(WORKFLOW_PHASES).default('pre_production'),
+  status: z.enum(WORKFLOW_TASK_STATUSES).default('todo'),
+  priority: z.enum(WORKFLOW_PRIORITIES).default('medium'),
+  assignee: z.string().max(120).default('Unassigned'),
+  due_day: z.coerce.number().min(0).max(1000).default(1),
+  depends_on_task_ids: z.array(SafeIdSchema).max(20).default([]),
+  linked_shot_ref: z.string().max(40).optional(),
+  updated_at: z.string().max(100),
+});
+
+export const WorkflowMilestoneSchema = z.object({
+  id: SafeIdSchema,
+  title: z.string().trim().min(1).max(200),
+  target_day: z.coerce.number().min(0).max(1000).default(1),
+  status: z.enum(['upcoming', 'at_risk', 'completed']).default('upcoming'),
+  owner: z.string().max(120).default('Producer'),
+});
+
+export const WorkflowCommentSchema = z.object({
+  id: SafeIdSchema,
+  author: z.string().trim().min(1).max(120).default('Producer'),
+  entity_type: z.enum(['project', 'scene', 'shot', 'task']).default('project'),
+  entity_ref: z.string().trim().min(1).max(120).default('Project'),
+  text: z.string().trim().min(1).max(2000),
+  created_at: z.string().max(100),
+});
+
+export const RevisionEntrySchema = z.object({
+  id: SafeIdSchema,
+  timestamp: z.string().max(100),
+  actor: z.string().max(120),
+  category: z.enum(['agent', 'workflow', 'video', 'simulation']).default('workflow'),
+  summary: z.string().max(500),
+});
+
+export const ProjectWorkflowSchema = z.object({
+  tasks: z.array(WorkflowTaskSchema).default([]),
+  milestones: z.array(WorkflowMilestoneSchema).default([]),
+  comments: z.array(WorkflowCommentSchema).default([]),
+  revisions: z.array(RevisionEntrySchema).default([]),
+});
+
 export const ProductionProjectSchema = z.object({
   id: SafeIdSchema,
   title: z.string().trim().min(1).max(200),
@@ -260,6 +408,11 @@ export const ProductionProjectSchema = z.object({
   brand: z.string().max(120).default('Cloud Dynasty · Cinema Twin'),
   version: z.string().max(40).default('0.2.0'),
   metadata: z.record(z.string(), z.unknown()).default({}),
+  agent_history: z.array(AgentMessageSchema).optional(),
+  agent_usage: AgentUsageStatsSchema.optional(),
+  pending_approvals: z.array(PendingApprovalSchema).optional(),
+  video_jobs: z.array(VideoJobSchema).optional(),
+  workflow: ProjectWorkflowSchema.optional(),
 });
 
 export const BackupBundleSchema = z.object({
@@ -382,6 +535,9 @@ export const UpdateShotSchema = z.object({
 
 export const LlmChatInputSchema = z.object({
   message: z.string().trim().min(1).max(4000),
+  provider: z.enum(LLM_PROVIDER_IDS).default('gemini'),
+  agent_role: z.enum(AGENT_ROLES).default('line_producer'),
+  require_approval: z.boolean().default(true),
   history: z
     .array(
       z.object({
@@ -497,6 +653,64 @@ export const ScriptCommitInputSchema = z.object({
   draft: ScriptDraftSchema,
 });
 
+// Milestone 5 API Request Schemas
+export const CreateVideoJobSchema = z.object({
+  scene_id: SafeIdSchema,
+  shot_id: SafeIdSchema,
+  provider_id: z.string().trim().min(1).max(80).default('prompt_package'),
+  prompt: z.string().trim().min(1).max(3000).optional(),
+  reference_urls: z.array(SafeHttpUrlSchema).max(10).default([]),
+  aspect_ratio: z.enum(ASPECT_RATIOS).default('2.39:1'),
+  resolution: z.enum(RESOLUTIONS).default('1080p'),
+});
+
+export const UpdateVideoJobSchema = z.object({
+  status: z.enum(VIDEO_JOB_STATUSES).optional(),
+  output_url: SafeHttpUrlSchema.nullable().optional(),
+  actual_cost_usd: z.coerce.number().min(0).max(1000000).optional(),
+  error_message: z.string().max(1000).nullable().optional(),
+  prompt: z.string().trim().min(1).max(3000).optional(),
+});
+
+export const CreateWorkflowTaskSchema = z.object({
+  title: z.string().trim().min(1).max(200),
+  description: z.string().max(1500).default(''),
+  phase: z.enum(WORKFLOW_PHASES).default('pre_production'),
+  status: z.enum(WORKFLOW_TASK_STATUSES).default('todo'),
+  priority: z.enum(WORKFLOW_PRIORITIES).default('medium'),
+  assignee: z.string().trim().max(120).default('Unassigned'),
+  due_day: z.coerce.number().min(0).max(1000).default(1),
+  depends_on_task_ids: z.array(SafeIdSchema).max(20).default([]),
+  linked_shot_ref: z.string().max(40).optional(),
+});
+
+export const UpdateWorkflowTaskSchema = CreateWorkflowTaskSchema.partial();
+
+export const CreateWorkflowMilestoneSchema = z.object({
+  title: z.string().trim().min(1).max(200),
+  target_day: z.coerce.number().min(0).max(1000).default(1),
+  status: z.enum(['upcoming', 'at_risk', 'completed']).default('upcoming'),
+  owner: z.string().trim().max(120).default('Producer'),
+});
+
+export const UpdateWorkflowMilestoneSchema = CreateWorkflowMilestoneSchema.partial();
+
+export const CreateWorkflowCommentSchema = z.object({
+  author: z.string().trim().min(1).max(120).default('Producer'),
+  entity_type: z.enum(['project', 'scene', 'shot', 'task']).default('project'),
+  entity_ref: z.string().trim().min(1).max(120).default('Project'),
+  text: z.string().trim().min(1).max(2000),
+});
+
+export type AgentMessage = z.infer<typeof AgentMessageSchema>;
+export type AgentUsageStats = z.infer<typeof AgentUsageStatsSchema>;
+export type PendingApproval = z.infer<typeof PendingApprovalSchema>;
+export type VideoJob = z.infer<typeof VideoJobSchema>;
+export type WorkflowTask = z.infer<typeof WorkflowTaskSchema>;
+export type WorkflowMilestone = z.infer<typeof WorkflowMilestoneSchema>;
+export type WorkflowComment = z.infer<typeof WorkflowCommentSchema>;
+export type RevisionEntry = z.infer<typeof RevisionEntrySchema>;
+export type ProjectWorkflow = z.infer<typeof ProjectWorkflowSchema>;
 export type StoryboardMeta = z.infer<typeof StoryboardMetaSchema>;
 export type ScriptDraftShot = z.infer<typeof ScriptDraftShotSchema>;
 export type ScriptDraftScene = z.infer<typeof ScriptDraftSceneSchema>;
@@ -786,6 +1000,28 @@ export interface StoryboardReport {
   frames: StoryboardFrame[];
 }
 
+export interface LlmProviderStatus {
+  id: LlmProviderId;
+  label: string;
+  env_var: string | null;
+  configured: boolean;
+  supports_tools: boolean;
+  model_hint: string;
+  notes: string;
+}
+
+export interface VideoProviderStatus {
+  id: string;
+  label: string;
+  kind: 'planner' | 'gemini_video' | 'external_http';
+  env_var: string | null;
+  configured: boolean;
+  requires_paid_key: boolean;
+  supported_resolutions: string[];
+  cost_per_sec_usd: number;
+  notes: string;
+}
+
 export interface SimState {
   project: ProductionProject;
   agentReport: AgentReport;
@@ -795,4 +1031,6 @@ export interface SimState {
   continuity?: ContinuityReport;
   digitalTwin?: DigitalTwinReport;
   storyboard?: StoryboardReport;
+  llmProviders?: LlmProviderStatus[];
+  videoProviders?: VideoProviderStatus[];
 }

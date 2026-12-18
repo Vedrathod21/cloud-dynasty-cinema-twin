@@ -10,6 +10,8 @@ import { buildSampleProject } from './demoProject.js';
 import { analyzeContinuity } from './continuityEngine.js';
 import { analyzeDigitalTwin } from './digitalTwin.js';
 import { buildStoryboardReport } from './storyboardEngine.js';
+import { listLlmProviders } from './agentOrchestrator.js';
+import { listVideoProviders } from './videoAdapters.js';
 import { log } from './logger.js';
 import { migrateProjectJson, MigrationValidationError, validateBackupBundle } from './migration.js';
 import { newId } from './models.js';
@@ -142,6 +144,8 @@ export class ProjectStore {
     continuity: ReturnType<typeof analyzeContinuity>;
     digitalTwin: ReturnType<typeof analyzeDigitalTwin>;
     storyboard: ReturnType<typeof buildStoryboardReport>;
+    llmProviders: ReturnType<typeof listLlmProviders>;
+    videoProviders: ReturnType<typeof listVideoProviders>;
   } {
     if (!this.sim.project || !this.sim.agentReport) {
       this.loadActiveIntoSimulator();
@@ -155,6 +159,8 @@ export class ProjectStore {
       continuity: analyzeContinuity(this.sim.project!),
       digitalTwin: analyzeDigitalTwin(this.sim.project!),
       storyboard: buildStoryboardReport(this.sim.project!),
+      llmProviders: listLlmProviders(),
+      videoProviders: listVideoProviders(),
     };
   }
 

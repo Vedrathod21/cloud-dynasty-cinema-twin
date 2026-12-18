@@ -9,6 +9,10 @@ import {
   CreatePropSchema,
   CreateSceneSchema,
   CreateShotSchema,
+  CreateVideoJobSchema,
+  CreateWorkflowCommentSchema,
+  CreateWorkflowMilestoneSchema,
+  CreateWorkflowTaskSchema,
   HeuristicAskSchema,
   LlmChatInputSchema,
   SafeIdSchema,
@@ -23,17 +27,37 @@ import {
   UpdateProjectSettingsSchema,
   UpdatePropSchema,
   UpdateShotSchema,
+  UpdateVideoJobSchema,
+  UpdateWorkflowMilestoneSchema,
+  UpdateWorkflowTaskSchema,
 } from './src/shared/schema.js';
 import { analyzeContinuity } from './src/lib/continuityEngine.js';
 import { analyzeDigitalTwin, resolveBudgetConfig } from './src/lib/digitalTwin.js';
 import { analyzeScreenplayLocal, commitScriptDraft } from './src/lib/scriptParser.js';
 import { buildStoryboardReport, formatStoryboardMarkdown } from './src/lib/storyboardEngine.js';
+import {
+  ensureAgentState,
+  listLlmProviders,
+  resolvePendingApproval,
+  runAgentTurn,
+} from './src/lib/agentOrchestrator.js';
+import {
+  createAndSubmitVideoJob,
+  ensureVideoJobs,
+  listVideoProviders,
+  retryVideoJob,
+} from './src/lib/videoAdapters.js';
+import {
+  ensureWorkflow,
+  recordRevision,
+  seedDefaultWorkflow,
+} from './src/lib/workflowEngine.js';
+import { newId } from './src/lib/models.js';
 import { ProjectStore, ProjectStoreError } from './src/lib/projectStore.js';
 import { MigrationValidationError } from './src/lib/migration.js';
 import { exportProjectToExcelBuffer } from './src/lib/spreadsheet.js';
 import {
   analyzeScreenplayDraftWithLlm,
-  askLlmAgent,
   auditProjectWithLlm,
   breakdownScriptWithLlm,
   formatGeminiError,
@@ -677,6 +701,10 @@ async function startServer() {
     res.json({ question: body.question, answer });
   });
 
+  app.get('/api/agent/providers', (_req: Request, res: Response) => {
+    res.json({ providers: listLlmProviders() });
+  });
+
   app.post('/api/agent/llm-chat', llmLimiter, async (req: Request, res: Response) => {
     const body = parseBody(LlmChatInputSchema, req, res);
     if (!body) return;
@@ -685,17 +713,55 @@ async function startServer() {
       return;
     }
     try {
-      const result = await askLlmAgent(store.sim, body.message, body.history);
-      if (result.actionsTaken.length > 0) store.persist();
+      const result = await runAgentTurn(store.sim, {
+        message: body.message,
+        provider: body.provider,
+        agent_role: body.agent_role,
+        require_approval: body.require_approval,
+        history: body.history,
+      });
+      store.persist();
       res.json({
         answer: result.answer,
         actionsTaken: result.actionsTaken,
+        queuedCount: result.queuedCount,
+        provider: result.provider,
+        agent_role: result.agent_role,
         state: store.getStatePayload(),
       });
     } catch (err) {
       const { status, message } = formatGeminiError(err);
       res.status(status).json({ error: message });
     }
+  });
+
+  app.post('/api/agent/approvals/:id/resolve', (req: Request, res: Response) => {
+    const id = parseId(req.params.id, res, 'approval id');
+    if (!id) return;
+    const decision = req.body?.decision === 'approved' ? 'approved' : req.body?.decision === 'rejected' ? 'rejected' : null;
+    if (!decision) {
+      res.status(400).json({ error: 'decision must be "approved" or "rejected"' });
+      return;
+    }
+    try {
+      const result = resolvePendingApproval(store.sim, id, decision);
+      store.persist();
+      res.json({ ...result, state: store.getStatePayload() });
+    } catch (err) {
+      res.status(404).json({ error: err instanceof Error ? err.message : 'Approval error' });
+    }
+  });
+
+  app.delete('/api/agent/history', (_req: Request, res: Response) => {
+    const project = store.sim.project;
+    if (!project) {
+      res.status(400).json({ error: 'No active project' });
+      return;
+    }
+    const agentState = ensureAgentState(project);
+    agentState.history = [];
+    store.persist();
+    res.json(store.getStatePayload());
   });
 
   app.post('/api/agent/llm-audit', llmLimiter, async (_req: Request, res: Response) => {
@@ -794,6 +860,232 @@ async function startServer() {
     res.setHeader('Content-Type', 'text/markdown; charset=utf-8');
     res.setHeader('Content-Disposition', `attachment; filename="${safeName}_Storyboard.md"`);
     res.send(md);
+  });
+
+  // --- Generative AI Video Provider Adapters & Job Tracking ---
+  app.get('/api/video/providers', (_req: Request, res: Response) => {
+    res.json({ providers: listVideoProviders() });
+  });
+
+  app.get('/api/video/jobs', (_req: Request, res: Response) => {
+    if (!store.sim.project) {
+      res.status(400).json({ error: 'No active project' });
+      return;
+    }
+    res.json({ jobs: ensureVideoJobs(store.sim.project), providers: listVideoProviders() });
+  });
+
+  app.post('/api/video/jobs', async (req: Request, res: Response) => {
+    const body = parseBody(CreateVideoJobSchema, req, res);
+    if (!body) return;
+    if (!store.sim.project) {
+      res.status(400).json({ error: 'No active project' });
+      return;
+    }
+    try {
+      const job = await createAndSubmitVideoJob(store.sim.project, body);
+      store.persist();
+      res.status(201).json({ job, state: store.getStatePayload() });
+    } catch (err) {
+      res.status(400).json({ error: err instanceof Error ? err.message : 'Failed to create video job' });
+    }
+  });
+
+  app.post('/api/video/jobs/:id/retry', async (req: Request, res: Response) => {
+    const id = parseId(req.params.id, res, 'video job id');
+    if (!id) return;
+    if (!store.sim.project) {
+      res.status(400).json({ error: 'No active project' });
+      return;
+    }
+    try {
+      const job = await retryVideoJob(store.sim.project, id);
+      store.persist();
+      res.json({ job, state: store.getStatePayload() });
+    } catch (err) {
+      res.status(404).json({ error: err instanceof Error ? err.message : 'Retry failed' });
+    }
+  });
+
+  app.put('/api/video/jobs/:id', (req: Request, res: Response) => {
+    const id = parseId(req.params.id, res, 'video job id');
+    if (!id) return;
+    const body = parseBody(UpdateVideoJobSchema, req, res);
+    if (!body) return;
+    const project = store.sim.project;
+    if (!project) {
+      res.status(400).json({ error: 'No active project' });
+      return;
+    }
+    const jobs = ensureVideoJobs(project);
+    const job = jobs.find((j) => j.id === id);
+    if (!job) {
+      res.status(404).json({ error: 'Video job not found' });
+      return;
+    }
+    if (body.status !== undefined) job.status = body.status;
+    if (body.output_url !== undefined) job.output_url = body.output_url === null ? undefined : body.output_url;
+    if (body.actual_cost_usd !== undefined) job.actual_cost_usd = body.actual_cost_usd;
+    if (body.error_message !== undefined) {
+      job.error_message = body.error_message === null ? undefined : body.error_message;
+    }
+    if (body.prompt !== undefined) job.prompt = body.prompt;
+    job.updated_at = new Date().toISOString();
+    recordRevision(project, 'Video Pipeline', 'video', `Updated video job ${job.shot_ref} (v${job.version}) → ${job.status}.`);
+    store.persist();
+    res.json(store.getStatePayload());
+  });
+
+  app.delete('/api/video/jobs/:id', (req: Request, res: Response) => {
+    const id = parseId(req.params.id, res, 'video job id');
+    if (!id) return;
+    const project = store.sim.project;
+    if (!project) {
+      res.status(400).json({ error: 'No active project' });
+      return;
+    }
+    const jobs = ensureVideoJobs(project);
+    project.video_jobs = jobs.filter((j) => j.id !== id);
+    store.persist();
+    res.json(store.getStatePayload());
+  });
+
+  // --- Production Workflow Management ---
+  app.post('/api/workflow/seed', (_req: Request, res: Response) => {
+    const project = store.sim.project;
+    if (!project) {
+      res.status(400).json({ error: 'No active project' });
+      return;
+    }
+    seedDefaultWorkflow(project);
+    store.persist();
+    res.status(201).json(store.getStatePayload());
+  });
+
+  app.post('/api/workflow/tasks', (req: Request, res: Response) => {
+    const body = parseBody(CreateWorkflowTaskSchema, req, res);
+    if (!body) return;
+    const project = store.sim.project;
+    if (!project) {
+      res.status(400).json({ error: 'No active project' });
+      return;
+    }
+    const wf = ensureWorkflow(project);
+    const task = {
+      id: newId('tsk_'),
+      ...body,
+      updated_at: new Date().toISOString(),
+    };
+    wf.tasks.unshift(task);
+    recordRevision(project, body.assignee || 'Producer', 'workflow', `Added task: "${task.title}"`);
+    store.persist();
+    res.status(201).json(store.getStatePayload());
+  });
+
+  app.put('/api/workflow/tasks/:id', (req: Request, res: Response) => {
+    const id = parseId(req.params.id, res, 'task id');
+    if (!id) return;
+    const body = parseBody(UpdateWorkflowTaskSchema, req, res);
+    if (!body) return;
+    const project = store.sim.project;
+    if (!project) {
+      res.status(400).json({ error: 'No active project' });
+      return;
+    }
+    const wf = ensureWorkflow(project);
+    const task = wf.tasks.find((t) => t.id === id);
+    if (!task) {
+      res.status(404).json({ error: 'Task not found' });
+      return;
+    }
+    Object.assign(task, body, { updated_at: new Date().toISOString() });
+    recordRevision(project, task.assignee || 'Producer', 'workflow', `Updated task "${task.title}" → ${task.status}`);
+    store.persist();
+    res.json(store.getStatePayload());
+  });
+
+  app.delete('/api/workflow/tasks/:id', (req: Request, res: Response) => {
+    const id = parseId(req.params.id, res, 'task id');
+    if (!id) return;
+    const project = store.sim.project;
+    if (!project) {
+      res.status(400).json({ error: 'No active project' });
+      return;
+    }
+    const wf = ensureWorkflow(project);
+    wf.tasks = wf.tasks.filter((t) => t.id !== id);
+    store.persist();
+    res.json(store.getStatePayload());
+  });
+
+  app.post('/api/workflow/milestones', (req: Request, res: Response) => {
+    const body = parseBody(CreateWorkflowMilestoneSchema, req, res);
+    if (!body) return;
+    const project = store.sim.project;
+    if (!project) {
+      res.status(400).json({ error: 'No active project' });
+      return;
+    }
+    const wf = ensureWorkflow(project);
+    wf.milestones.push({ id: newId('ms_'), ...body });
+    recordRevision(project, body.owner || 'Producer', 'workflow', `Added milestone: "${body.title}" (Day ${body.target_day})`);
+    store.persist();
+    res.status(201).json(store.getStatePayload());
+  });
+
+  app.put('/api/workflow/milestones/:id', (req: Request, res: Response) => {
+    const id = parseId(req.params.id, res, 'milestone id');
+    if (!id) return;
+    const body = parseBody(UpdateWorkflowMilestoneSchema, req, res);
+    if (!body) return;
+    const project = store.sim.project;
+    if (!project) {
+      res.status(400).json({ error: 'No active project' });
+      return;
+    }
+    const wf = ensureWorkflow(project);
+    const ms = wf.milestones.find((m) => m.id === id);
+    if (!ms) {
+      res.status(404).json({ error: 'Milestone not found' });
+      return;
+    }
+    Object.assign(ms, body);
+    recordRevision(project, ms.owner || 'Producer', 'workflow', `Milestone "${ms.title}" → ${ms.status}`);
+    store.persist();
+    res.json(store.getStatePayload());
+  });
+
+  app.delete('/api/workflow/milestones/:id', (req: Request, res: Response) => {
+    const id = parseId(req.params.id, res, 'milestone id');
+    if (!id) return;
+    const project = store.sim.project;
+    if (!project) {
+      res.status(400).json({ error: 'No active project' });
+      return;
+    }
+    const wf = ensureWorkflow(project);
+    wf.milestones = wf.milestones.filter((m) => m.id !== id);
+    store.persist();
+    res.json(store.getStatePayload());
+  });
+
+  app.post('/api/workflow/comments', (req: Request, res: Response) => {
+    const body = parseBody(CreateWorkflowCommentSchema, req, res);
+    if (!body) return;
+    const project = store.sim.project;
+    if (!project) {
+      res.status(400).json({ error: 'No active project' });
+      return;
+    }
+    const wf = ensureWorkflow(project);
+    wf.comments.unshift({
+      id: newId('cmt_'),
+      ...body,
+      created_at: new Date().toISOString(),
+    });
+    recordRevision(project, body.author, 'workflow', `Commented on ${body.entity_ref}`);
+    store.persist();
+    res.status(201).json(store.getStatePayload());
   });
 
   // --- Exports ---

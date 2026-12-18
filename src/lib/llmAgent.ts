@@ -205,7 +205,7 @@ const AGENT_TOOLS = [
   },
 ];
 
-function executeToolCall(
+export function executeToolCall(
   sim: ProductionSimulator,
   name: string,
   args: Record<string, unknown>,
@@ -396,25 +396,37 @@ function executeToolCall(
   }
 }
 
+export interface AskLlmOptions {
+  roleInstruction?: string;
+  onQueueTool?: (name: 'update_project_settings' | 'add_scene' | 'add_shot' | 'update_shot', args: Record<string, unknown>) => string;
+}
+
 export async function askLlmAgent(
   sim: ProductionSimulator,
   message: string,
   history: Array<{ role: 'user' | 'assistant'; text: string }> = [],
-): Promise<{ answer: string; actionsTaken: string[] }> {
+  options: AskLlmOptions = {},
+): Promise<{ answer: string; actionsTaken: string[]; queuedCount: number }> {
   if (!sim.project) throw new GeminiConfigError('No active project', 400);
   const ai = getClient();
   const actionsTaken: string[] = [];
+  let queuedCount = 0;
 
   const systemInstruction = [
     'You are the Cloud Dynasty · Cinema Twin AI Production Agent — a sharp, concise film line-producer and generative cinema strategist.',
+    options.roleInstruction ? `ACTIVE SPECIALIST ROLE: ${options.roleInstruction}` : '',
     'Reply in the same language the user writes in (English, Hindi, or Hinglish).',
-    'You have live access to the digital twin spreadsheet state below and can use tools to directly modify project settings, scenes, and shots when the user asks you to simulate a change, optimize budget/compute/risk, or add content.',
-    'Whenever you call a tool, explain the before/after impact using exact numbers from the tool result.',
+    'You have live access to the digital twin spreadsheet state below and can use tools to propose or apply updates to project settings, scenes, and shots.',
+    options.onQueueTool
+      ? 'Human approval mode is ON: mutating tool calls will be queued for producer approval instead of applied immediately — inform the user clearly.'
+      : 'Whenever you call a tool, explain the before/after impact using exact numbers from the tool result.',
     'Be concise, structured, and practical — reference specific scene/shot IDs (e.g., S03/Sh01) when advising.',
     '',
     'CURRENT DIGITAL TWIN STATE:',
     serializeProjectContext(sim.project),
-  ].join('\n');
+  ]
+    .filter(Boolean)
+    .join('\n');
 
   const priorTranscript = history
     .slice(-8)
@@ -455,6 +467,7 @@ export async function askLlmAgent(
       return {
         answer: text || 'Simulation updated.',
         actionsTaken,
+        queuedCount,
       };
     }
 
@@ -463,6 +476,28 @@ export async function askLlmAgent(
         call.arguments && typeof call.arguments === 'object'
           ? (call.arguments as Record<string, unknown>)
           : {};
+
+      if (
+        (call.name === 'update_project_settings' ||
+          call.name === 'add_scene' ||
+          call.name === 'add_shot' ||
+          call.name === 'update_shot') &&
+        options.onQueueTool
+      ) {
+        const summary = options.onQueueTool(call.name, parsedArgs);
+        actionsTaken.push(`Queued for approval: ${summary}`);
+        queuedCount += 1;
+        return {
+          type: 'function_result' as const,
+          call_id: call.id,
+          name: call.name,
+          result: JSON.stringify({
+            status: 'queued_for_human_approval',
+            summary,
+          }),
+        };
+      }
+
       const result = executeToolCall(sim, call.name, parsedArgs, actionsTaken);
       return {
         type: 'function_result' as const,
@@ -479,9 +514,10 @@ export async function askLlmAgent(
   return {
     answer:
       actionsTaken.length > 0
-        ? `Applied changes:\n- ${actionsTaken.join('\n- ')}`
+        ? `Processed actions:\n- ${actionsTaken.join('\n- ')}`
         : 'Completed tool execution.',
     actionsTaken,
+    queuedCount,
   };
 }
 
