@@ -12,7 +12,9 @@ import {
   HeuristicAskSchema,
   LlmChatInputSchema,
   SafeIdSchema,
+  ScriptAnalyzeInputSchema,
   ScriptBreakdownInputSchema,
+  ScriptCommitInputSchema,
   TwinSimulateInputSchema,
   UpdateBudgetActualSchema,
   UpdateBudgetConfigSchema,
@@ -24,10 +26,13 @@ import {
 } from './src/shared/schema.js';
 import { analyzeContinuity } from './src/lib/continuityEngine.js';
 import { analyzeDigitalTwin, resolveBudgetConfig } from './src/lib/digitalTwin.js';
+import { analyzeScreenplayLocal, commitScriptDraft } from './src/lib/scriptParser.js';
+import { buildStoryboardReport, formatStoryboardMarkdown } from './src/lib/storyboardEngine.js';
 import { ProjectStore, ProjectStoreError } from './src/lib/projectStore.js';
 import { MigrationValidationError } from './src/lib/migration.js';
 import { exportProjectToExcelBuffer } from './src/lib/spreadsheet.js';
 import {
+  analyzeScreenplayDraftWithLlm,
   askLlmAgent,
   auditProjectWithLlm,
   breakdownScriptWithLlm,
@@ -536,6 +541,9 @@ async function startServer() {
     if (body.depends_on_shot_ids !== undefined) {
       shot.depends_on_shot_ids = body.depends_on_shot_ids;
     }
+    if (body.storyboard !== undefined) {
+      shot.storyboard = body.storyboard;
+    }
     if (body.characters !== undefined) {
       const validIds = new Set(project.characters.map((c) => c.id));
       shot.characters = body.characters.filter((cid) => validIds.has(cid));
@@ -720,6 +728,72 @@ async function startServer() {
       const { status, message } = formatGeminiError(err);
       res.status(status).json({ error: message });
     }
+  });
+
+  // --- Script Intelligence & Cinematic Storyboard ---
+  app.post('/api/script/analyze', async (req: Request, res: Response) => {
+    const body = parseBody(ScriptAnalyzeInputSchema, req, res);
+    if (!body) return;
+    if (body.mode === 'gemini') {
+      try {
+        const result = await analyzeScreenplayDraftWithLlm(body.text, {
+          filename: body.filename,
+          target_runtime_min: body.target_runtime_min,
+          resolution: body.resolution,
+          ai_model_tier: body.ai_model_tier,
+        });
+        res.json(result);
+      } catch (err) {
+        const { status, message } = formatGeminiError(err);
+        res.status(status).json({ error: message });
+      }
+      return;
+    }
+    const result = analyzeScreenplayLocal(body.text, {
+      filename: body.filename,
+      target_runtime_min: body.target_runtime_min,
+      resolution: body.resolution,
+      ai_model_tier: body.ai_model_tier,
+    });
+    res.json(result);
+  });
+
+  app.post('/api/script/commit', (req: Request, res: Response) => {
+    const body = parseBody(ScriptCommitInputSchema, req, res);
+    if (!body) return;
+    try {
+      commitScriptDraft(store.sim, body.draft, body.mode);
+      store.persist();
+      log('info', 'script_draft_committed', {
+        mode: body.mode,
+        title: body.draft.title,
+        scenes: body.draft.scenes.length,
+      });
+      res.status(201).json(store.getStatePayload());
+    } catch (err) {
+      handleStoreError(err, res);
+    }
+  });
+
+  app.get('/api/storyboard', (_req: Request, res: Response) => {
+    if (!store.sim.project) {
+      res.status(400).json({ error: 'No active project' });
+      return;
+    }
+    res.json(buildStoryboardReport(store.sim.project));
+  });
+
+  app.get('/api/storyboard/export', (_req: Request, res: Response) => {
+    if (!store.sim.project) {
+      res.status(400).json({ error: 'No active project' });
+      return;
+    }
+    const report = buildStoryboardReport(store.sim.project);
+    const md = formatStoryboardMarkdown(report);
+    const safeName = store.sim.project.title.replace(/[^a-zA-Z0-9_-]+/g, '_') || 'Storyboard';
+    res.setHeader('Content-Type', 'text/markdown; charset=utf-8');
+    res.setHeader('Content-Disposition', `attachment; filename="${safeName}_Storyboard.md"`);
+    res.send(md);
   });
 
   // --- Exports ---

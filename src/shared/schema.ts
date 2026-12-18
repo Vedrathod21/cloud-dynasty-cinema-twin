@@ -67,6 +67,12 @@ export const SafeHttpUrlSchema = z
 export const REVIEW_STATUSES = ['unreviewed', 'needs_review', 'approved'] as const;
 export type ReviewStatus = (typeof REVIEW_STATUSES)[number];
 
+export const STORYBOARD_STATUSES = ['planned', 'prompt_ready', 'reference_attached', 'approved'] as const;
+export type StoryboardStatus = (typeof STORYBOARD_STATUSES)[number];
+
+export const ASPECT_RATIOS = ['2.39:1', '16:9', '1.85:1', '4:3', '9:16'] as const;
+export type AspectRatio = (typeof ASPECT_RATIOS)[number];
+
 export const CURRENCIES = ['USD', 'EUR', 'GBP', 'INR', 'JPY', 'CAD', 'AUD'] as const;
 export type CurrencyCode = (typeof CURRENCIES)[number];
 
@@ -154,6 +160,15 @@ export const PropSchema = z.object({
   critical: z.boolean().default(false),
 });
 
+export const StoryboardMetaSchema = z.object({
+  composition_notes: z.string().max(1000).default(''),
+  visual_prompt: z.string().max(3000).default(''),
+  reference_url: SafeHttpUrlSchema.optional(),
+  frame_status: z.enum(STORYBOARD_STATUSES).default('planned'),
+  aspect_ratio: z.enum(ASPECT_RATIOS).default('2.39:1'),
+  approved_by: z.string().max(120).optional(),
+});
+
 export const ShotSchema = z.object({
   id: SafeIdSchema,
   scene_id: SafeIdSchema,
@@ -182,6 +197,7 @@ export const ShotSchema = z.object({
   lip_sync_score: z.number().min(0).max(100).optional(),
   priority_score: z.number().min(0).max(100).optional(),
   multi_pass_plan: z.string().max(200).optional(),
+  storyboard: StoryboardMetaSchema.optional(),
 });
 
 export const SceneSchema = z.object({
@@ -361,6 +377,7 @@ export const UpdateShotSchema = z.object({
   camera_movement: z.string().max(120).optional(),
   lens_mm: z.string().max(60).optional(),
   depends_on_shot_ids: z.array(z.string().max(80)).max(20).optional(),
+  storyboard: StoryboardMetaSchema.optional(),
 });
 
 export const LlmChatInputSchema = z.object({
@@ -413,6 +430,77 @@ export const TwinSimulateInputSchema = z.object({
   seed: z.coerce.number().int().min(1).max(2147483647).optional(),
 });
 
+export const ScriptAnalyzeInputSchema = z.object({
+  text: z.string().trim().min(15).max(250000),
+  filename: z.string().max(200).optional(),
+  mode: z.enum(['local', 'gemini']).default('local'),
+  target_runtime_min: z.coerce.number().min(0.5).max(180).optional(),
+  resolution: z.enum(RESOLUTIONS).default('1080p'),
+  ai_model_tier: z.enum(MODEL_TIERS).default('pro'),
+});
+
+export const ScriptDraftShotSchema = z.object({
+  shot_number: z.coerce.number().int().min(1).max(1000),
+  shot_type: z.nativeEnum(ShotType).default(ShotType.MEDIUM),
+  description: z.string().trim().min(1).max(1500),
+  duration_sec: z.coerce.number().min(0.5).max(300).default(4),
+  complexity: z.nativeEnum(Complexity).default(Complexity.MEDIUM),
+  has_vfx: z.boolean().default(false),
+  has_dialogue: z.boolean().default(false),
+  has_action: z.boolean().default(false),
+  character_names: z.array(z.string().max(120)).default([]),
+  prop_names: z.array(z.string().max(120)).default([]),
+});
+
+export const ScriptDraftSceneSchema = z.object({
+  number: z.coerce.number().int().min(1).max(500),
+  title: z.string().trim().min(1).max(200),
+  description: z.string().max(2000).default(''),
+  location: z.string().trim().max(200).default('Studio Stage'),
+  time_of_day: z.string().trim().max(60).default('day'),
+  complexity: z.nativeEnum(Complexity).default(Complexity.MEDIUM),
+  estimated_duration_sec: z.coerce.number().min(1).max(3600).default(20),
+  dialogue_lines: z.coerce.number().int().min(0).max(5000).default(0),
+  action_lines: z.coerce.number().int().min(0).max(5000).default(0),
+  shots: z.array(ScriptDraftShotSchema).default([]),
+});
+
+export const ScriptDraftSchema = z.object({
+  title: z.string().trim().min(1).max(200).default('Untitled Screenplay'),
+  genre: z.nativeEnum(Genre).default(Genre.SCI_FI),
+  style_notes: z.string().max(2000).default(''),
+  resolution: z.enum(RESOLUTIONS).default('1080p'),
+  ai_model_tier: z.enum(MODEL_TIERS).default('pro'),
+  target_runtime_min: z.coerce.number().min(0.5).max(600).default(5),
+  characters: z
+    .array(
+      z.object({
+        name: z.string().trim().min(1).max(120),
+        description: z.string().max(500).default(''),
+      }),
+    )
+    .default([]),
+  props: z
+    .array(
+      z.object({
+        name: z.string().trim().min(1).max(120),
+        description: z.string().max(500).default(''),
+        critical: z.boolean().default(false),
+      }),
+    )
+    .default([]),
+  scenes: z.array(ScriptDraftSceneSchema).min(1).max(100),
+});
+
+export const ScriptCommitInputSchema = z.object({
+  mode: z.enum(['new_project', 'append_scenes']).default('new_project'),
+  draft: ScriptDraftSchema,
+});
+
+export type StoryboardMeta = z.infer<typeof StoryboardMetaSchema>;
+export type ScriptDraftShot = z.infer<typeof ScriptDraftShotSchema>;
+export type ScriptDraftScene = z.infer<typeof ScriptDraftSceneSchema>;
+export type ScriptDraft = z.infer<typeof ScriptDraftSchema>;
 export type CustomRates = z.infer<typeof CustomRatesSchema>;
 export type BudgetConfig = z.infer<typeof BudgetConfigSchema>;
 export type CharacterDna = z.infer<typeof CharacterDnaSchema>;
@@ -636,6 +724,68 @@ export interface DigitalTwinReport {
   disclaimer: string;
 }
 
+export interface ScriptIssue {
+  severity: 'info' | 'warning' | 'critical';
+  category: 'structure' | 'continuity' | 'character' | 'pacing';
+  message: string;
+  sceneNumber?: number;
+}
+
+export interface ScriptAnalysisResult {
+  source: 'local' | 'gemini';
+  filename?: string;
+  stats: {
+    lines: number;
+    words: number;
+    estimated_pages: number;
+    scenes_detected: number;
+    characters_detected: number;
+    dialogue_blocks: number;
+    action_blocks: number;
+    estimated_runtime_min: number;
+  };
+  draft: ScriptDraft;
+  issues: ScriptIssue[];
+  suggestions: string[];
+}
+
+export interface StoryboardFrame {
+  scene_id: string;
+  scene_number: number;
+  scene_title: string;
+  location: string;
+  time_of_day: string;
+  shot_id: string;
+  shot_number: number;
+  shot_ref: string;
+  shot_type: ShotType;
+  description: string;
+  duration_sec: number;
+  camera_angle: string;
+  camera_movement: string;
+  lens_mm: string;
+  lighting_recommendation: string;
+  composition_notes: string;
+  visual_prompt: string;
+  reference_url?: string;
+  character_names: string[];
+  prop_names: string[];
+  difficulty_score: number;
+  continuity_risk: number;
+  frame_status: StoryboardStatus;
+  aspect_ratio: AspectRatio;
+  approved_by?: string;
+}
+
+export interface StoryboardReport {
+  project_title: string;
+  style_notes: string;
+  total_frames: number;
+  approved_frames: number;
+  with_references: number;
+  frames: StoryboardFrame[];
+}
+
 export interface SimState {
   project: ProductionProject;
   agentReport: AgentReport;
@@ -644,4 +794,5 @@ export interface SimState {
   activeProjectId: string;
   continuity?: ContinuityReport;
   digitalTwin?: DigitalTwinReport;
+  storyboard?: StoryboardReport;
 }

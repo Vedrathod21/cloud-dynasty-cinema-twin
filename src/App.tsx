@@ -3,24 +3,38 @@ import { OverviewTab } from './components/OverviewTab';
 import { ScenesShotsTab } from './components/ScenesShotsTab';
 import { CastPropsTab } from './components/CastPropsTab';
 import { LocationsTab } from './components/LocationsTab';
+import { ScriptStudioTab } from './components/ScriptStudioTab';
+import { StoryboardTab } from './components/StoryboardTab';
 import { DigitalTwinTab } from './components/DigitalTwinTab';
 import { BudgetTab } from './components/BudgetTab';
 import { TimelineTab } from './components/TimelineTab';
 import { AgentTab } from './components/AgentTab';
 import { ProjectBar } from './components/ProjectBar';
-import type { DigitalTwinReport, SimState } from './types';
+import type { DigitalTwinReport, ScriptAnalysisResult, SimState } from './types';
 
-type TabKey = 'overview' | 'scenes' | 'cast' | 'locations' | 'twin' | 'budget' | 'timeline' | 'agent';
+type TabKey =
+  | 'overview'
+  | 'script'
+  | 'scenes'
+  | 'storyboard'
+  | 'cast'
+  | 'locations'
+  | 'twin'
+  | 'budget'
+  | 'timeline'
+  | 'agent';
 
 const TABS: Array<{ key: TabKey; label: string }> = [
   { key: 'overview', label: 'Overview' },
+  { key: 'script', label: 'Script Studio' },
   { key: 'scenes', label: 'Scenes & Shots' },
+  { key: 'storyboard', label: 'Storyboard' },
   { key: 'cast', label: 'Cast & Props' },
-  { key: 'locations', label: 'Locations & Continuity' },
+  { key: 'locations', label: 'Locations' },
   { key: 'twin', label: 'Digital Twin' },
   { key: 'budget', label: 'Budget' },
   { key: 'timeline', label: 'Timeline' },
-  { key: 'agent', label: 'Agent Analysis' },
+  { key: 'agent', label: 'Agent' },
 ];
 
 const LOCAL_CACHE_KEY = 'cinema_twin_last_snapshot_v1';
@@ -333,6 +347,29 @@ export default function App() {
           />
         )}
 
+        {tab === 'script' && (
+          <ScriptStudioTab
+            onNotify={notify}
+            onAnalyzeScript={async (payload) => {
+              const res: ScriptAnalysisResult = await fetchJson('/api/script/analyze', {
+                method: 'POST',
+                body: JSON.stringify(payload),
+              });
+              return res;
+            }}
+            onCommitDraft={async (draft, mode) => {
+              await mutate(
+                '/api/script/commit',
+                { method: 'POST', body: JSON.stringify({ draft, mode }) },
+                mode === 'new_project'
+                  ? `Created project «${draft.title}» from screenplay.`
+                  : `Appended ${draft.scenes.length} scene(s) to current project.`,
+              );
+              setTab('scenes');
+            }}
+          />
+        )}
+
         {tab === 'scenes' && (
           <ScenesShotsTab
             project={project}
@@ -359,6 +396,23 @@ export default function App() {
             }
             onDeleteShot={(sceneId, shotId) =>
               mutate(`/api/scenes/${sceneId}/shots/${shotId}`, { method: 'DELETE' })
+            }
+          />
+        )}
+
+        {tab === 'storyboard' && (
+          <StoryboardTab
+            storyboard={state.storyboard}
+            onNotify={notify}
+            onSaveFrame={(sceneId, shotId, storyboard) =>
+              mutate(
+                `/api/scenes/${sceneId}/shots/${shotId}`,
+                {
+                  method: 'PUT',
+                  body: JSON.stringify({ storyboard }),
+                },
+                'Storyboard frame saved.',
+              )
             }
           />
         )}

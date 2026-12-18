@@ -1,4 +1,5 @@
 import { GoogleGenAI } from '@google/genai';
+import type { ScriptAnalysisResult, ScriptDraft } from '../shared/schema.js';
 import { Complexity, Genre, ShotType, type ProductionProject } from './models.js';
 import type { ProductionSimulator } from './simulator.js';
 
@@ -722,4 +723,222 @@ export async function breakdownScriptWithLlm(
   }
 
   return sim.runSimulation();
+}
+
+export async function analyzeScreenplayDraftWithLlm(
+  text: string,
+  options: {
+    filename?: string;
+    target_runtime_min?: number;
+    resolution?: '720p' | '1080p' | '4k';
+    ai_model_tier?: 'standard' | 'pro' | 'ultra';
+  },
+): Promise<ScriptAnalysisResult> {
+  const ai = getClient();
+  const resolution = options.resolution ?? '1080p';
+  const tier = options.ai_model_tier ?? 'pro';
+  const words = text.trim().split(/\s+/).filter(Boolean).length;
+  const lines = text.split(/\r?\n/).length;
+
+  const interaction = await ai.interactions.create({
+    model: MODEL,
+    system_instruction:
+      'You are an expert script supervisor and AI cinema line producer. Analyze the screenplay and return a structured breakdown draft for human review (scenes, shot lists, characters, props, plot inconsistencies/issues, and actionable improvement suggestions). Do not invent unrelated scenes.',
+    input: `Screenplay text (filename: ${options.filename ?? 'pasted'}):\n\n${text.slice(0, 60000)}`,
+    store: false,
+    response_format: {
+      type: 'text',
+      mime_type: 'application/json',
+      schema: {
+        type: 'object',
+        properties: {
+          title: { type: 'string' },
+          genre: { type: 'string', enum: Object.values(Genre) },
+          style_notes: { type: 'string' },
+          characters: {
+            type: 'array',
+            items: {
+              type: 'object',
+              properties: {
+                name: { type: 'string' },
+                description: { type: 'string' },
+              },
+              required: ['name', 'description'],
+            },
+          },
+          props: {
+            type: 'array',
+            items: {
+              type: 'object',
+              properties: {
+                name: { type: 'string' },
+                description: { type: 'string' },
+                critical: { type: 'boolean' },
+              },
+              required: ['name', 'description', 'critical'],
+            },
+          },
+          scenes: {
+            type: 'array',
+            items: {
+              type: 'object',
+              properties: {
+                number: { type: 'integer' },
+                title: { type: 'string' },
+                description: { type: 'string' },
+                location: { type: 'string' },
+                time_of_day: { type: 'string', enum: ['day', 'night', 'golden hour'] },
+                complexity: { type: 'string', enum: Object.values(Complexity) },
+                estimated_duration_sec: { type: 'number' },
+                shots: {
+                  type: 'array',
+                  items: {
+                    type: 'object',
+                    properties: {
+                      shot_number: { type: 'integer' },
+                      shot_type: { type: 'string', enum: Object.values(ShotType) },
+                      description: { type: 'string' },
+                      duration_sec: { type: 'number' },
+                      complexity: { type: 'string', enum: Object.values(Complexity) },
+                      has_vfx: { type: 'boolean' },
+                      has_dialogue: { type: 'boolean' },
+                      has_action: { type: 'boolean' },
+                      character_names: { type: 'array', items: { type: 'string' } },
+                      prop_names: { type: 'array', items: { type: 'string' } },
+                    },
+                    required: [
+                      'shot_number',
+                      'shot_type',
+                      'description',
+                      'duration_sec',
+                      'complexity',
+                      'has_vfx',
+                      'has_dialogue',
+                      'has_action',
+                    ],
+                  },
+                },
+              },
+              required: ['number', 'title', 'location', 'time_of_day', 'complexity', 'shots'],
+            },
+          },
+          issues: {
+            type: 'array',
+            items: {
+              type: 'object',
+              properties: {
+                severity: { type: 'string', enum: ['info', 'warning', 'critical'] },
+                category: { type: 'string', enum: ['structure', 'continuity', 'character', 'pacing'] },
+                message: { type: 'string' },
+              },
+              required: ['severity', 'category', 'message'],
+            },
+          },
+          suggestions: {
+            type: 'array',
+            items: { type: 'string' },
+          },
+        },
+        required: ['title', 'genre', 'characters', 'props', 'scenes', 'issues', 'suggestions'],
+      },
+    },
+  });
+
+  const raw = interaction.output_text?.trim();
+  if (!raw) throw new GeminiConfigError('Model returned an empty screenplay analysis.', 502);
+
+  interface RawResult {
+    title: string;
+    genre: Genre;
+    style_notes?: string;
+    characters: Array<{ name: string; description: string }>;
+    props: Array<{ name: string; description: string; critical: boolean }>;
+    scenes: Array<{
+      number: number;
+      title: string;
+      description?: string;
+      location: string;
+      time_of_day: string;
+      complexity: Complexity;
+      estimated_duration_sec?: number;
+      shots: Array<{
+        shot_number: number;
+        shot_type: ShotType;
+        description: string;
+        duration_sec: number;
+        complexity: Complexity;
+        has_vfx: boolean;
+        has_dialogue: boolean;
+        has_action: boolean;
+        character_names?: string[];
+        prop_names?: string[];
+      }>;
+    }>;
+    issues: Array<{
+      severity: 'info' | 'warning' | 'critical';
+      category: 'structure' | 'continuity' | 'character' | 'pacing';
+      message: string;
+    }>;
+    suggestions: string[];
+  }
+
+  const parsed = JSON.parse(raw) as RawResult;
+  const totalSec = parsed.scenes.reduce(
+    (acc, s) =>
+      acc +
+      (s.estimated_duration_sec ?? s.shots.reduce((sa, sh) => sa + (sh.duration_sec || 4), 0)),
+    0,
+  );
+
+  const draft: ScriptDraft = {
+    title: parsed.title || 'Analyzed Screenplay',
+    genre: parsed.genre || Genre.DRAMA,
+    style_notes: parsed.style_notes || '',
+    resolution,
+    ai_model_tier: tier,
+    target_runtime_min: options.target_runtime_min ?? Math.max(1, Number((totalSec / 60).toFixed(1))),
+    characters: parsed.characters ?? [],
+    props: parsed.props ?? [],
+    scenes: (parsed.scenes ?? []).map((sc, idx) => ({
+      number: sc.number || idx + 1,
+      title: sc.title || `Scene ${idx + 1}`,
+      description: sc.description || '',
+      location: sc.location || 'Studio Stage',
+      time_of_day: sc.time_of_day || 'day',
+      complexity: sc.complexity || Complexity.MEDIUM,
+      estimated_duration_sec: Math.max(5, sc.estimated_duration_sec ?? 20),
+      dialogue_lines: sc.shots.filter((sh) => sh.has_dialogue).length,
+      action_lines: sc.shots.filter((sh) => sh.has_action).length,
+      shots: (sc.shots ?? []).map((sh, sidx) => ({
+        shot_number: sh.shot_number || sidx + 1,
+        shot_type: sh.shot_type || ShotType.MEDIUM,
+        description: sh.description || 'Shot',
+        duration_sec: Math.max(0.5, sh.duration_sec || 4),
+        complexity: sh.complexity || Complexity.MEDIUM,
+        has_vfx: Boolean(sh.has_vfx),
+        has_dialogue: Boolean(sh.has_dialogue),
+        has_action: Boolean(sh.has_action),
+        character_names: sh.character_names ?? [],
+        prop_names: sh.prop_names ?? [],
+      })),
+    })),
+  };
+
+  return {
+    source: 'gemini',
+    filename: options.filename,
+    stats: {
+      lines,
+      words,
+      estimated_pages: Number(Math.max(0.2, lines / 50).toFixed(1)),
+      scenes_detected: draft.scenes.length,
+      characters_detected: draft.characters.length,
+      dialogue_blocks: draft.scenes.reduce((a, s) => a + s.dialogue_lines, 0),
+      action_blocks: draft.scenes.reduce((a, s) => a + s.action_lines, 0),
+      estimated_runtime_min: Number((totalSec / 60).toFixed(2)),
+    },
+    draft,
+    issues: parsed.issues ?? [],
+    suggestions: parsed.suggestions ?? [],
+  };
 }
