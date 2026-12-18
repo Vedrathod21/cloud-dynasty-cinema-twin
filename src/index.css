@@ -5,20 +5,305 @@
   --color-cd-midnight: #080F1D;
   --color-cd-surface: #101827;
   --color-cd-ivory: #F4F3EF;
+  --color-cd-muted: #929CAB;
   --color-cd-silver: #D9E0E8;
+  --color-cd-platinum: #AAB7C8;
   --color-cd-gold: #C8A96B;
   --color-cd-blue: #315D91;
-  --color-cd-platinum: #AAB7C8;
+  --color-cd-violet: #6550A0;
+  --color-cd-border: #252F3D;
+}
+
+:root {
+  /* Core Celestial Sovereignty Palette */
+  --cd-black: #030509;
+  --cd-midnight: #080F1D;
+  --cd-surface: #101827;
+  --cd-ivory: #F4F3EF;
+  --cd-muted: #929CAB;
+  --cd-silver: #D9E0E8;
+  --cd-platinum: #AAB7C8;
+  --cd-gold: #C8A96B;
+  --cd-blue: #315D91;
+  --cd-violet: #6550A0;
+  --cd-border: #252F3D;
+
+  /* Typography */
+  --cd-heading: "Cormorant Garamond", Georgia, serif;
+  --cd-display: "Instrument Serif", Georgia, serif;
+  --cd-body: "Manrope", system-ui, -apple-system, sans-serif;
+  --cd-nav: "Space Grotesk", system-ui, -apple-system, sans-serif;
+  --cd-label: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+
+  /* Geometry & Motion */
+  --cd-radius: 14px;
+  --cd-section-space: 120px;
+  --cd-container: 1440px;
+  --cd-transition: 400ms ease;
+  --cd-shadow: 0 20px 60px #00000055;
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 body {
-  background-color: #030509;
-  color: #F4F3EF;
-  font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background-color: var(--cd-black);
+  color: var(--cd-ivory);
+  font-family: var(--cd-body);
+  min-height: 100vh;
+  position: relative;
+  overflow-x: hidden;
+}
+
+/* Subtle Celestial Atmospheric Backdrop */
+.cd-atmosphere {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 65% 45% at 12% 0%, rgba(49, 93, 145, 0.16), transparent 68%),
+    radial-gradient(ellipse 55% 40% at 88% 8%, rgba(101, 80, 160, 0.12), transparent 68%),
+    radial-gradient(ellipse 50% 35% at 50% 100%, rgba(200, 169, 107, 0.06), transparent 70%),
+    linear-gradient(180deg, #030509 0%, #050a14 50%, #030509 100%);
+}
+
+.cd-atmosphere::before {
+  content: "";
+  position: absolute;
+  inset: -12%;
+  opacity: 0.45;
+  background-image:
+    radial-gradient(1px 1px at 14% 22%, rgba(217, 224, 232, 0.7), transparent),
+    radial-gradient(1px 1px at 32% 68%, rgba(170, 183, 200, 0.45), transparent),
+    radial-gradient(1.5px 1.5px at 56% 18%, rgba(200, 169, 107, 0.55), transparent),
+    radial-gradient(1px 1px at 78% 42%, rgba(217, 224, 232, 0.55), transparent),
+    radial-gradient(1px 1px at 88% 76%, rgba(170, 183, 200, 0.4), transparent),
+    radial-gradient(1px 1px at 24% 86%, rgba(217, 224, 232, 0.45), transparent),
+    radial-gradient(1.5px 1.5px at 66% 84%, rgba(49, 93, 145, 0.6), transparent);
+  animation: cd-cosmic-drift 48s ease-in-out infinite alternate;
+  will-change: transform, opacity;
+}
+
+@keyframes cd-cosmic-drift {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.35;
+  }
+  100% {
+    transform: translate3d(0, -14px, 0) scale(1.03);
+    opacity: 0.58;
+  }
+}
+
+/* Typography Helpers */
+.cd-heading {
+  font-family: var(--cd-heading);
+  text-wrap: balance;
+}
+
+.cd-display {
+  font-family: var(--cd-display);
+  text-wrap: balance;
+}
+
+.cd-nav-font {
+  font-family: var(--cd-nav);
+}
+
+.cd-label {
+  font-family: var(--cd-label);
+}
+
+/* Signature Wordmark Gradient */
+.cd-wordmark {
+  background: linear-gradient(135deg, #F4F3EF 0%, #D9E0E8 48%, #AAB7C8 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.cd-wordmark-gold {
+  background: linear-gradient(135deg, #F4F3EF 0%, #D9E0E8 42%, #C8A96B 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Midnight Glass Surfaces */
+.cd-glass {
+  background: linear-gradient(160deg, rgba(8, 15, 29, 0.84) 0%, rgba(16, 24, 39, 0.68) 100%);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--cd-border);
+  border-radius: var(--cd-radius);
+  box-shadow: var(--cd-shadow);
+  transition: border-color var(--cd-transition), transform var(--cd-transition), box-shadow var(--cd-transition);
+}
+
+.cd-glass-hover:hover {
+  border-color: rgba(170, 183, 200, 0.45);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.62), 0 0 0 1px rgba(200, 169, 107, 0.14);
+}
+
+.cd-glass-gold {
+  background: linear-gradient(150deg, rgba(8, 15, 29, 0.9) 0%, rgba(16, 24, 39, 0.78) 65%, rgba(200, 169, 107, 0.08) 100%);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(200, 169, 107, 0.32);
+  border-radius: var(--cd-radius);
+  box-shadow: var(--cd-shadow);
+}
+
+/* Metallic Gradient Outline Button with Light Sweep */
+.cd-btn-metallic {
+  position: relative;
+  overflow: hidden;
+  border-radius: 10px;
+  border: 1px solid rgba(170, 183, 200, 0.36);
+  background: linear-gradient(135deg, rgba(16, 24, 39, 0.85) 0%, rgba(8, 15, 29, 0.92) 100%);
+  color: var(--cd-silver);
+  font-family: var(--cd-nav);
+  transition: border-color 300ms ease, color 300ms ease, transform 240ms ease;
+}
+
+.cd-btn-metallic::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 20%, rgba(244, 243, 239, 0.16) 50%, transparent 80%);
+  transform: translateX(-115%);
+  transition: transform 600ms ease;
+  pointer-events: none;
+}
+
+.cd-btn-metallic:hover:not(:disabled) {
+  border-color: rgba(200, 169, 107, 0.65);
+  color: var(--cd-ivory);
+}
+
+.cd-btn-metallic:hover:not(:disabled)::after {
+  transform: translateX(115%);
+}
+
+.cd-btn-sovereign {
+  position: relative;
+  overflow: hidden;
+  border-radius: 10px;
+  border: 1px solid rgba(200, 169, 107, 0.85);
+  background: linear-gradient(135deg, #C8A96B 0%, #dbc089 50%, #C8A96B 100%);
+  color: #030509;
+  font-family: var(--cd-nav);
+  transition: filter 280ms ease, transform 240ms ease;
+}
+
+.cd-btn-sovereign::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 15%, rgba(255, 255, 255, 0.35) 50%, transparent 85%);
+  transform: translateX(-115%);
+  transition: transform 650ms ease;
+  pointer-events: none;
+}
+
+.cd-btn-sovereign:hover:not(:disabled) {
+  filter: brightness(1.06);
+}
+
+.cd-btn-sovereign:hover:not(:disabled)::after {
+  transform: translateX(115%);
+}
+
+/* Thin Platinum Navigation Underline */
+.cd-nav-link {
+  position: relative;
+  font-family: var(--cd-nav);
+  transition: color 280ms ease, background-color 280ms ease;
+}
+
+.cd-nav-link::after {
+  content: "";
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #D9E0E8, #C8A96B, transparent);
+  transform: scaleX(0);
+  transform-origin: center;
+  transition: transform 320ms ease;
+}
+
+.cd-nav-link:hover::after {
+  transform: scaleX(0.75);
+}
+
+.cd-nav-link[data-active="true"]::after {
+  transform: scaleX(1);
+}
+
+/* Signature Light Realm Contrast Section */
+.cd-light-realm {
+  background: linear-gradient(145deg, #F4F3EF 0%, #EAECEF 58%, #D9E0E8 100%);
+  color: #030509;
+  border-radius: 16px;
+  border: 1px solid rgba(170, 183, 200, 0.55);
+  box-shadow: 0 28px 70px rgba(0, 0, 0, 0.48);
+}
+
+/* Subtle Emblem Ambient Motion */
+@keyframes cd-emblem-orbit {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+.cd-emblem-orbit {
+  transform-origin: 24px 24px;
+  animation: cd-emblem-orbit 36s linear infinite;
+}
+
+/* Cinematic Page Entry */
+@keyframes cd-fade-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.cd-fade-in {
+  animation: cd-fade-in 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 input, select, textarea {
   color-scheme: dark;
+}
+
+/* Reduced Motion Accessibility */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .cd-atmosphere::before,
+  .cd-emblem-orbit,
+  .cd-fade-in {
+    animation: none !important;
+  }
+  .cd-btn-metallic::after,
+  .cd-btn-sovereign::after,
+  .cd-nav-link::after,
+  .cd-glass {
+    transition: none !important;
+  }
 }
 
 @media print {
@@ -26,7 +311,7 @@ input, select, textarea {
     background: #ffffff !important;
     color: #111827 !important;
   }
-  header, footer, nav, .print\\:hidden {
+  .cd-atmosphere, header, footer, nav, .print\:hidden {
     display: none !important;
   }
   main {
@@ -39,4 +324,3 @@ input, select, textarea {
     border-color: #d1d5db !important;
   }
 }
-

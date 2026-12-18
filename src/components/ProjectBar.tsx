@@ -113,16 +113,16 @@ export function ProjectBar({
 
   return (
     <>
-      <div className="border-t border-[#AAB7C8]/15 bg-[#050A14]">
+      <div className="border-t border-[#252F3D]/80 bg-[#050A14]/75 backdrop-blur-sm">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 py-2 flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-2 min-w-0">
-            <span className="text-[11px] uppercase tracking-wider text-[#AAB7C8]">Project</span>
+            <span className="cd-label text-[10px] uppercase tracking-[0.2em] text-[#929CAB]">Project</span>
             <select
               aria-label="Active project"
               value={activeProjectId}
               disabled={busy}
               onChange={(e) => onSelectProject(e.target.value)}
-              className="rounded border border-[#AAB7C8]/30 bg-[#101827] px-2.5 py-1 text-xs font-medium text-[#F4F3EF] focus:border-[#C8A96B] focus:outline-none max-w-[260px]"
+              className="rounded-[10px] border border-[#252F3D] bg-[#101827]/90 px-2.5 py-1 text-xs font-medium text-[#F4F3EF] focus:border-[#C8A96B] focus:outline-none max-w-[260px]"
             >
               {projects.map((p) => (
                 <option key={p.id} value={p.id}>
@@ -134,7 +134,7 @@ export function ProjectBar({
               type="button"
               disabled={busy}
               onClick={() => setShowNewModal(true)}
-              className="rounded border border-[#C8A96B]/60 bg-[#C8A96B]/10 px-2 py-1 text-[11px] font-medium text-[#C8A96B] hover:bg-[#C8A96B]/20 disabled:opacity-50"
+              className="rounded-[10px] border border-[#C8A96B]/55 bg-[#C8A96B]/10 px-2.5 py-1 cd-nav-font text-[11px] font-medium text-[#C8A96B] hover:bg-[#C8A96B]/20 whitespace-nowrap disabled:opacity-50"
             >
               + New
             </button>
@@ -142,7 +142,7 @@ export function ProjectBar({
               type="button"
               disabled={busy}
               onClick={() => onDuplicateProject(activeProjectId)}
-              className="rounded border border-[#AAB7C8]/25 bg-[#101827] px-2 py-1 text-[11px] text-[#D9E0E8] hover:border-[#C8A96B] disabled:opacity-50"
+              className="rounded-[10px] border border-[#252F3D] bg-[#101827]/80 px-2.5 py-1 cd-nav-font text-[11px] text-[#D9E0E8] hover:border-[#C8A96B]/60 whitespace-nowrap disabled:opacity-50"
             >
               Duplicate
             </button>
@@ -150,7 +150,7 @@ export function ProjectBar({
               type="button"
               disabled={busy || projects.length <= 1}
               onClick={() => setConfirmDelete(true)}
-              className="rounded border border-red-400/30 bg-[#101827] px-2 py-1 text-[11px] text-red-300 hover:bg-red-950/40 disabled:opacity-40"
+              className="rounded-[10px] border border-red-400/30 bg-[#101827]/80 px-2.5 py-1 cd-nav-font text-[11px] text-red-300 hover:bg-red-950/40 whitespace-nowrap disabled:opacity-40"
             >
               Delete
             </button>
@@ -175,13 +175,13 @@ export function ProjectBar({
               type="button"
               disabled={busy}
               onClick={() => importInputRef.current?.click()}
-              className="rounded border border-[#AAB7C8]/25 bg-[#101827] px-2.5 py-1 text-[11px] text-[#D9E0E8] hover:border-[#C8A96B] hover:text-[#C8A96B] disabled:opacity-50"
+              className="rounded-[10px] border border-[#252F3D] bg-[#101827]/80 px-2.5 py-1 cd-nav-font text-[11px] text-[#D9E0E8] hover:border-[#C8A96B]/60 hover:text-[#C8A96B] whitespace-nowrap disabled:opacity-50"
             >
               Import JSON
             </button>
             <a
               href="/api/backup/export"
-              className="rounded border border-[#AAB7C8]/25 bg-[#101827] px-2.5 py-1 text-[11px] text-[#D9E0E8] hover:border-[#C8A96B] hover:text-[#C8A96B]"
+              className="rounded-[10px] border border-[#252F3D] bg-[#101827]/80 px-2.5 py-1 cd-nav-font text-[11px] text-[#D9E0E8] hover:border-[#C8A96B]/60 hover:text-[#C8A96B] whitespace-nowrap"
             >
               Backup All ({projects.length})
             </a>
@@ -189,7 +189,7 @@ export function ProjectBar({
               type="button"
               disabled={busy}
               onClick={() => restoreInputRef.current?.click()}
-              className="rounded border border-[#AAB7C8]/25 bg-[#101827] px-2.5 py-1 text-[11px] text-[#D9E0E8] hover:border-[#C8A96B] hover:text-[#C8A96B] disabled:opacity-50"
+              className="rounded-[10px] border border-[#252F3D] bg-[#101827]/80 px-2.5 py-1 cd-nav-font text-[11px] text-[#D9E0E8] hover:border-[#C8A96B]/60 hover:text-[#C8A96B] whitespace-nowrap disabled:opacity-50"
             >
               Restore Backup
             </button>

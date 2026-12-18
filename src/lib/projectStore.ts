@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import type {
   AgentReport,
@@ -40,7 +41,12 @@ export class ProjectStore {
   public readonly sim: ProductionSimulator = new ProductionSimulator();
 
   constructor(storageDir?: string) {
-    const resolvedBase = path.resolve(storageDir ?? path.join(process.cwd(), 'data'));
+    const defaultDir =
+      process.env.DATA_DIR ||
+      (process.env.VERCEL
+        ? path.join(os.tmpdir(), 'cinema-twin-data')
+        : path.join(process.cwd(), 'data'));
+    const resolvedBase = path.resolve(storageDir ?? defaultDir);
     this.baseDir = resolvedBase;
     const candidate = path.resolve(resolvedBase, 'projects_store.json');
     if (!candidate.startsWith(this.baseDir + path.sep)) {
@@ -108,13 +114,20 @@ export class ProjectStore {
       projects: Array.from(this.projects.values()),
     };
 
-    fs.mkdirSync(this.baseDir, { recursive: true });
-    const tmpPath = path.resolve(this.baseDir, `projects_store.${process.pid}.tmp`);
-    if (!tmpPath.startsWith(this.baseDir + path.sep)) {
-      throw new Error('Invalid temp storage path');
+    try {
+      fs.mkdirSync(this.baseDir, { recursive: true });
+      const tmpPath = path.resolve(this.baseDir, `projects_store.${process.pid}.tmp`);
+      if (!tmpPath.startsWith(this.baseDir + path.sep)) {
+        throw new Error('Invalid temp storage path');
+      }
+      fs.writeFileSync(tmpPath, JSON.stringify(payload, null, 2), 'utf-8');
+      fs.renameSync(tmpPath, this.storePath);
+    } catch (err) {
+      log('warn', 'store_persist_failed_using_memory', {
+        dir: this.baseDir,
+        error: err instanceof Error ? err.message : String(err),
+      });
     }
-    fs.writeFileSync(tmpPath, JSON.stringify(payload, null, 2), 'utf-8');
-    fs.renameSync(tmpPath, this.storePath);
   }
 
   public listProjects(): ProjectSummaryMeta[] {

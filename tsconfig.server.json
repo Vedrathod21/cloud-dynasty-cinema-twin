@@ -10,5 +10,5 @@
     "skipLibCheck": true,
     "resolveJsonModule": true
   },
-  "include": ["server.ts", "src/lib/**/*.ts"]
+  "include": ["server.ts", "src/serverApp.ts", "src/lib/**/*.ts", "src/shared/**/*.ts"]
 }

@@ -14,6 +14,8 @@ import { WorkflowTab } from './components/WorkflowTab';
 import { AgentTab } from './components/AgentTab';
 import { ReportsTab } from './components/ReportsTab';
 import { ProjectBar } from './components/ProjectBar';
+import { CloudDynastyEmblem } from './components/CloudDynastyEmblem';
+import { DynastyBrandSections, MonumentalDynastyFooter } from './components/DynastyBrandSections';
 import type { DigitalTwinReport, ScriptAnalysisResult, SimState } from './types';
 
 type TabKey =
@@ -58,6 +60,7 @@ export default function App() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [scrollProgress, setScrollProgress] = useState(0);
 
   const notify = useCallback((msg: string, isError = false) => {
     if (isError) {
@@ -130,11 +133,32 @@ export default function App() {
       .finally(() => setLoading(false));
   }, [applyState, fetchJson]);
 
+  useEffect(() => {
+    const updateProgress = () => {
+      const scrollTop = window.scrollY;
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      if (docHeight <= 0) {
+        setScrollProgress(0);
+        return;
+      }
+      setScrollProgress(Math.min(100, Math.max(0, (scrollTop / docHeight) * 100)));
+    };
+    updateProgress();
+    window.addEventListener('scroll', updateProgress, { passive: true });
+    window.addEventListener('resize', updateProgress, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', updateProgress);
+      window.removeEventListener('resize', updateProgress);
+    };
+  }, [tab]);
+
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#030509] text-[#F4F3EF] flex items-center justify-center">
-        <div className="text-sm text-[#C8A96B] tracking-widest uppercase">
-          Loading Cloud Dynasty · Cinema Twin…
+      <div className="min-h-screen bg-[#030509] text-[#F4F3EF] flex flex-col items-center justify-center gap-4 relative">
+        <div className="cd-atmosphere" aria-hidden="true" />
+        <CloudDynastyEmblem size={56} className="relative z-10" />
+        <div className="relative z-10 cd-label text-xs text-[#C8A96B] tracking-[0.28em] uppercase">
+          Entering Cloud Dynasty · Cinema Twin…
         </div>
       </div>
     );
@@ -142,13 +166,14 @@ export default function App() {
 
   if (!state) {
     return (
-      <div className="min-h-screen bg-[#030509] text-[#F4F3EF] flex items-center justify-center p-6">
-        <div className="max-w-md rounded border border-red-400/40 bg-[#080F1D] p-6 space-y-3 text-center">
+      <div className="min-h-screen bg-[#030509] text-[#F4F3EF] flex items-center justify-center p-6 relative">
+        <div className="cd-atmosphere" aria-hidden="true" />
+        <div className="relative z-10 max-w-md cd-glass border-red-400/40 p-6 space-y-4 text-center">
           <p className="text-sm text-red-300">{error || 'Unable to connect to simulator backend.'}</p>
           <button
             type="button"
             onClick={() => window.location.reload()}
-            className="rounded border border-[#C8A96B] px-4 py-1.5 text-xs text-[#C8A96B]"
+            className="cd-btn-metallic px-5 py-2 text-xs uppercase tracking-widest text-[#C8A96B]"
           >
             Retry
           </button>
@@ -161,25 +186,43 @@ export default function App() {
   const totalShots = project.scenes.reduce((a, s) => a + s.shots.length, 0);
 
   return (
-    <div className="min-h-screen bg-[#030509] text-[#F4F3EF] flex flex-col">
-      {/* Header */}
-      <header className="border-b border-[#AAB7C8]/20 bg-[#080F1D]">
+    <div className="min-h-screen bg-[#030509] text-[#F4F3EF] flex flex-col relative">
+      {/* Atmospheric Cosmic Depth */}
+      <div className="cd-atmosphere print:hidden" aria-hidden="true" />
+
+      {/* Celestial Scroll Progress Indicator */}
+      <div className="fixed top-0 left-0 right-0 h-[2px] z-50 bg-[#080F1D]/60 pointer-events-none print:hidden">
+        <div
+          className="h-full bg-gradient-to-r from-[#315D91] via-[#D9E0E8] to-[#C8A96B] transition-[width] duration-150 ease-out"
+          style={{ width: `${scrollProgress}%` }}
+        />
+      </div>
+
+      {/* Transparent Midnight Glass Header */}
+      <header className="relative z-20 border-b border-[#252F3D] bg-[#080F1D]/82 backdrop-blur-md">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <h1 className="text-lg font-bold tracking-[0.12em] text-[#C8A96B]">
-              CLOUD DYNASTY · CINEMA TWIN
-            </h1>
-            <p className="text-xs text-[#AAB7C8]">
-              Production Digital Twin — AI Film Simulator · «{project.title}»
-            </p>
-          </div>
+          <button
+            type="button"
+            onClick={() => setTab('dashboard')}
+            className="flex items-center gap-3.5 text-left group"
+          >
+            <CloudDynastyEmblem size={42} className="shrink-0" />
+            <div>
+              <h1 className="cd-heading cd-wordmark text-2xl sm:text-[26px] font-semibold leading-none tracking-[0.16em]">
+                CLOUD DYNASTY
+              </h1>
+              <p className="cd-label text-[10px] uppercase tracking-[0.22em] text-[#AAB7C8] mt-1">
+                Cinema Twin · <span className="text-[#C8A96B]">«{project.title}»</span>
+              </p>
+            </div>
+          </button>
 
           <div className="flex flex-wrap items-center gap-2">
             <button
               type="button"
               disabled={saving}
               onClick={() => mutate('/api/simulate', { method: 'POST' }, 'Simulation refreshed.')}
-              className="rounded border border-[#C8A96B] bg-[#C8A96B] px-3 py-1.5 text-xs font-semibold text-[#030509] hover:bg-[#d8bc82] disabled:opacity-50"
+              className="cd-btn-sovereign px-3.5 py-2 text-[11px] font-semibold uppercase tracking-[0.14em] whitespace-nowrap shrink-0 disabled:opacity-50"
             >
               Run Simulation
             </button>
@@ -189,19 +232,19 @@ export default function App() {
               onClick={() =>
                 mutate('/api/project/reset', { method: 'POST' }, 'Demo project restored.')
               }
-              className="rounded border border-[#AAB7C8]/30 bg-[#101827] px-3 py-1.5 text-xs font-medium text-[#D9E0E8] hover:border-[#C8A96B] hover:text-[#C8A96B] disabled:opacity-50"
+              className="cd-btn-metallic px-3.5 py-2 text-[11px] font-medium uppercase tracking-[0.12em] whitespace-nowrap shrink-0 disabled:opacity-50"
             >
               Reset Demo
             </button>
             <a
               href="/api/export/excel"
-              className="rounded border border-[#315D91] bg-[#315D91]/25 px-3 py-1.5 text-xs font-medium text-[#F4F3EF] hover:bg-[#315D91]/40"
+              className="cd-btn-metallic px-3.5 py-2 text-[11px] font-medium uppercase tracking-[0.12em] whitespace-nowrap shrink-0 border-[#315D91]/70 text-[#F4F3EF]"
             >
               Export Excel
             </a>
             <a
               href="/api/export/json"
-              className="rounded border border-[#AAB7C8]/30 bg-[#101827] px-3 py-1.5 text-xs font-medium text-[#D9E0E8] hover:border-[#AAB7C8]"
+              className="cd-btn-metallic px-3.5 py-2 text-[11px] font-medium uppercase tracking-[0.12em] whitespace-nowrap shrink-0"
             >
               Export JSON
             </a>
@@ -265,41 +308,41 @@ export default function App() {
         />
 
         {/* KPI Bar */}
-        <div className="border-t border-[#AAB7C8]/15 bg-[#030509]">
+        <div className="border-t border-[#252F3D]/80 bg-[#030509]/70 backdrop-blur-sm">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 py-3 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
             <div>
-              <div className="text-[11px] uppercase tracking-wider text-[#AAB7C8]">Total Budget</div>
-              <div className="text-base font-semibold text-[#C8A96B] tabular-nums">
+              <div className="cd-label text-[10px] uppercase tracking-[0.2em] text-[#929CAB]">Total Budget</div>
+              <div className="text-base font-semibold text-[#C8A96B] tabular-nums mt-0.5">
                 ${project.total_budget.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
               </div>
             </div>
             <div>
-              <div className="text-[11px] uppercase tracking-wider text-[#AAB7C8]">GPU Hours</div>
-              <div className="text-base font-semibold text-[#F4F3EF] tabular-nums">
+              <div className="cd-label text-[10px] uppercase tracking-[0.2em] text-[#929CAB]">GPU Hours</div>
+              <div className="text-base font-semibold text-[#F4F3EF] tabular-nums mt-0.5">
                 {project.total_gpu_hours.toFixed(2)}
               </div>
             </div>
             <div>
-              <div className="text-[11px] uppercase tracking-wider text-[#AAB7C8]">Est. Days</div>
-              <div className="text-base font-semibold text-[#F4F3EF] tabular-nums">
+              <div className="cd-label text-[10px] uppercase tracking-[0.2em] text-[#929CAB]">Est. Days</div>
+              <div className="text-base font-semibold text-[#F4F3EF] tabular-nums mt-0.5">
                 {project.total_estimated_days.toFixed(1)}
               </div>
             </div>
             <div>
-              <div className="text-[11px] uppercase tracking-wider text-[#AAB7C8]">Avg Difficulty</div>
-              <div className="text-base font-semibold text-[#F4F3EF] tabular-nums">
+              <div className="cd-label text-[10px] uppercase tracking-[0.2em] text-[#929CAB]">Avg Difficulty</div>
+              <div className="text-base font-semibold text-[#F4F3EF] tabular-nums mt-0.5">
                 {project.overall_difficulty.toFixed(1)} / 100
               </div>
             </div>
             <div>
-              <div className="text-[11px] uppercase tracking-wider text-[#AAB7C8]">Continuity Risk</div>
-              <div className="text-base font-semibold text-[#F4F3EF] tabular-nums">
+              <div className="cd-label text-[10px] uppercase tracking-[0.2em] text-[#929CAB]">Continuity Risk</div>
+              <div className="text-base font-semibold text-[#F4F3EF] tabular-nums mt-0.5">
                 {project.overall_continuity_risk.toFixed(3)} ({agentReport.overall_risk_level})
               </div>
             </div>
             <div>
-              <div className="text-[11px] uppercase tracking-wider text-[#AAB7C8]">Scope</div>
-              <div className="text-base font-semibold text-[#F4F3EF] tabular-nums">
+              <div className="cd-label text-[10px] uppercase tracking-[0.2em] text-[#929CAB]">Scope</div>
+              <div className="text-base font-semibold text-[#F4F3EF] tabular-nums mt-0.5">
                 {project.scenes.length} scenes · {totalShots} shots
               </div>
             </div>
@@ -307,19 +350,20 @@ export default function App() {
         </div>
 
         {/* Navigation Tabs */}
-        <div className="border-t border-[#AAB7C8]/20 bg-[#080F1D]">
-          <nav className="mx-auto max-w-7xl px-4 sm:px-6 flex overflow-x-auto gap-1">
+        <div className="border-t border-[#252F3D] bg-[#080F1D]/78">
+          <nav className="mx-auto max-w-7xl px-4 sm:px-6 flex overflow-x-auto gap-0.5">
             {TABS.map((t) => {
               const active = tab === t.key;
               return (
                 <button
                   key={t.key}
                   type="button"
+                  data-active={active}
                   onClick={() => setTab(t.key)}
-                  className={`whitespace-nowrap px-4 py-2.5 text-xs font-medium uppercase tracking-wider border-b-2 transition ${
+                  className={`cd-nav-link whitespace-nowrap shrink-0 px-3.5 py-3 text-[11px] font-medium uppercase tracking-[0.16em] ${
                     active
-                      ? 'border-[#C8A96B] text-[#C8A96B] bg-[#101827]/60'
-                      : 'border-transparent text-[#AAB7C8] hover:text-[#F4F3EF]'
+                      ? 'text-[#F4F3EF] bg-[#101827]/55'
+                      : 'text-[#AAB7C8] hover:text-[#F4F3EF]'
                   }`}
                 >
                   {t.label}
@@ -331,17 +375,19 @@ export default function App() {
       </header>
 
       {/* Main Content */}
-      <main className="flex-1 mx-auto w-full max-w-7xl px-4 sm:px-6 py-6">
+      <main className="relative z-10 flex-1 mx-auto w-full max-w-7xl px-4 sm:px-6 py-7">
         {notice && (
-          <div className="mb-4 rounded border border-[#C8A96B]/40 bg-[#C8A96B]/10 px-4 py-2 text-xs text-[#C8A96B]">
+          <div className="mb-5 rounded-[12px] border border-[#C8A96B]/45 bg-[#C8A96B]/10 px-4 py-2.5 text-xs text-[#E4CAA0]">
             {notice}
           </div>
         )}
         {error && (
-          <div className="mb-4 rounded border border-red-400/40 bg-red-950/30 px-4 py-2 text-xs text-red-200">
+          <div className="mb-5 rounded-[12px] border border-red-400/40 bg-red-950/35 px-4 py-2.5 text-xs text-red-200">
             {error}
           </div>
         )}
+
+        <div key={tab} className="cd-fade-in">
 
         {tab === 'dashboard' && (
           <DashboardTab
@@ -646,11 +692,12 @@ export default function App() {
           />
         )}
         {tab === 'reports' && <ReportsTab project={project} />}
+        </div>
       </main>
 
-      <footer className="border-t border-[#AAB7C8]/15 bg-[#080F1D] py-3 text-center text-xs text-[#AAB7C8]">
-        Cloud Dynasty · Cinema Twin — Beyond Boundaries. Beyond Time.
-      </footer>
+      <DynastyBrandSections onNavigate={(nextTab) => setTab(nextTab as TabKey)} />
+
+      <MonumentalDynastyFooter onNavigate={(nextTab) => setTab(nextTab as TabKey)} />
     </div>
   );
 }

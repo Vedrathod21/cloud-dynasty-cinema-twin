@@ -138,20 +138,20 @@ export function DashboardTab({ project, onNavigate }: DashboardTabProps) {
   return (
     <div className="space-y-6">
       {/* Executive Command Header */}
-      <section className="rounded border border-[#C8A96B]/35 bg-[#080F1D] p-6 flex flex-wrap items-center justify-between gap-6">
-        <div className="space-y-2 max-w-2xl">
+      <section className="cd-glass-gold p-6 sm:p-7 flex flex-wrap items-center justify-between gap-6">
+        <div className="space-y-2.5 max-w-2xl">
           <div className="flex flex-wrap items-center gap-3">
-            <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#C8A96B]">
-              Executive Command Center
+            <span className="cd-label text-[10px] font-medium uppercase tracking-[0.26em] text-[#C8A96B]">
+              01 · Executive Command Center
             </span>
-            <span className={`text-[10px] font-bold uppercase px-2 py-0.5 border ${gradeClass}`}>
+            <span className={`cd-label text-[10px] font-medium uppercase tracking-[0.14em] px-2.5 py-0.5 rounded-[8px] border ${gradeClass}`}>
               Readiness: {data.kpis.readiness_grade}
             </span>
           </div>
-          <h2 className="text-2xl font-light tracking-wide text-[#F4F3EF]">
+          <h2 className="cd-heading text-3xl sm:text-4xl font-medium tracking-[0.02em] text-[#F4F3EF]">
             {data.portfolio.active_title}
           </h2>
-          <p className="text-xs text-[#AAB7C8]">
+          <p className="text-xs sm:text-sm text-[#AAB7C8]">
             {data.portfolio.total_projects} project(s) in portfolio · Total portfolio budget $
             {data.portfolio.total_portfolio_budget_usd.toLocaleString('en-US', {
               minimumFractionDigits: 2,
@@ -159,25 +159,25 @@ export function DashboardTab({ project, onNavigate }: DashboardTabProps) {
             })}{' '}
             · Genre: {data.portfolio.active_genre}
           </p>
-          <div className="flex flex-wrap gap-2 pt-1">
+          <div className="flex flex-wrap gap-2.5 pt-2">
             <button
               type="button"
               onClick={() => onNavigate('script')}
-              className="rounded border border-[#C8A96B] bg-[#C8A96B] px-3 py-1.5 text-xs font-semibold text-[#030509] hover:bg-[#d8bc82]"
+              className="cd-btn-sovereign px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.14em] whitespace-nowrap"
             >
               Open Script Studio
             </button>
             <button
               type="button"
               onClick={() => onNavigate('twin')}
-              className="rounded border border-[#AAB7C8]/30 bg-[#101827] px-3 py-1.5 text-xs text-[#F4F3EF] hover:border-[#C8A96B]"
+              className="cd-btn-metallic px-4 py-2 text-[11px] font-medium uppercase tracking-[0.12em] whitespace-nowrap"
             >
               Simulate Digital Twin
             </button>
             <button
               type="button"
               onClick={() => onNavigate('reports')}
-              className="rounded border border-[#315D91] bg-[#315D91]/25 px-3 py-1.5 text-xs text-[#F4F3EF] hover:bg-[#315D91]/40"
+              className="cd-btn-metallic px-4 py-2 text-[11px] font-medium uppercase tracking-[0.12em] whitespace-nowrap border-[#315D91]/70 text-[#F4F3EF]"
             >
               Production Bible &amp; Reports
             </button>
@@ -231,39 +231,39 @@ export function DashboardTab({ project, onNavigate }: DashboardTabProps) {
 
       {/* Portfolio & KPI Matrix */}
       <section className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-8">
-        <div className="rounded border border-[#AAB7C8]/20 bg-[#080F1D] p-3.5">
-          <div className="text-[10px] uppercase tracking-wider text-[#AAB7C8]">Projects</div>
-          <div className="text-lg font-semibold text-[#F4F3EF] tabular-nums">{data.portfolio.total_projects}</div>
+        <div className="cd-glass cd-glass-hover p-3.5">
+          <div className="cd-label text-[10px] uppercase tracking-[0.18em] text-[#929CAB]">Projects</div>
+          <div className="text-lg font-semibold text-[#F4F3EF] tabular-nums mt-0.5">{data.portfolio.total_projects}</div>
         </div>
-        <div className="rounded border border-[#AAB7C8]/20 bg-[#080F1D] p-3.5">
-          <div className="text-[10px] uppercase tracking-wider text-[#AAB7C8]">Scenes</div>
-          <div className="text-lg font-semibold text-[#F4F3EF] tabular-nums">{data.portfolio.active_scenes}</div>
+        <div className="cd-glass cd-glass-hover p-3.5">
+          <div className="cd-label text-[10px] uppercase tracking-[0.18em] text-[#929CAB]">Scenes</div>
+          <div className="text-lg font-semibold text-[#F4F3EF] tabular-nums mt-0.5">{data.portfolio.active_scenes}</div>
         </div>
-        <div className="rounded border border-[#AAB7C8]/20 bg-[#080F1D] p-3.5">
-          <div className="text-[10px] uppercase tracking-wider text-[#AAB7C8]">Shots</div>
-          <div className="text-lg font-semibold text-[#F4F3EF] tabular-nums">{data.portfolio.active_shots}</div>
+        <div className="cd-glass cd-glass-hover p-3.5">
+          <div className="cd-label text-[10px] uppercase tracking-[0.18em] text-[#929CAB]">Shots</div>
+          <div className="text-lg font-semibold text-[#F4F3EF] tabular-nums mt-0.5">{data.portfolio.active_shots}</div>
         </div>
-        <div className="rounded border border-[#AAB7C8]/20 bg-[#080F1D] p-3.5">
-          <div className="text-[10px] uppercase tracking-wider text-[#AAB7C8]">Budget</div>
-          <div className="text-lg font-semibold text-[#C8A96B] tabular-nums">
+        <div className="cd-glass cd-glass-hover p-3.5">
+          <div className="cd-label text-[10px] uppercase tracking-[0.18em] text-[#929CAB]">Budget</div>
+          <div className="text-lg font-semibold text-[#C8A96B] tabular-nums mt-0.5">
             ${Math.round(data.kpis.budget_usd).toLocaleString('en-US')}
           </div>
         </div>
-        <div className="rounded border border-[#AAB7C8]/20 bg-[#080F1D] p-3.5">
-          <div className="text-[10px] uppercase tracking-wider text-[#AAB7C8]">GPU-h</div>
-          <div className="text-lg font-semibold text-[#F4F3EF] tabular-nums">{data.kpis.gpu_hours.toFixed(2)}</div>
+        <div className="cd-glass cd-glass-hover p-3.5">
+          <div className="cd-label text-[10px] uppercase tracking-[0.18em] text-[#929CAB]">GPU-h</div>
+          <div className="text-lg font-semibold text-[#F4F3EF] tabular-nums mt-0.5">{data.kpis.gpu_hours.toFixed(2)}</div>
         </div>
-        <div className="rounded border border-[#AAB7C8]/20 bg-[#080F1D] p-3.5">
-          <div className="text-[10px] uppercase tracking-wider text-[#AAB7C8]">Timeline</div>
-          <div className="text-lg font-semibold text-[#F4F3EF] tabular-nums">{data.kpis.estimated_days.toFixed(0)}d</div>
+        <div className="cd-glass cd-glass-hover p-3.5">
+          <div className="cd-label text-[10px] uppercase tracking-[0.18em] text-[#929CAB]">Timeline</div>
+          <div className="text-lg font-semibold text-[#F4F3EF] tabular-nums mt-0.5">{data.kpis.estimated_days.toFixed(0)}d</div>
         </div>
-        <div className="rounded border border-[#AAB7C8]/20 bg-[#080F1D] p-3.5">
-          <div className="text-[10px] uppercase tracking-wider text-[#AAB7C8]">Continuity</div>
-          <div className="text-lg font-semibold text-[#F4F3EF] tabular-nums">{data.kpis.continuity_risk.toFixed(3)}</div>
+        <div className="cd-glass cd-glass-hover p-3.5">
+          <div className="cd-label text-[10px] uppercase tracking-[0.18em] text-[#929CAB]">Continuity</div>
+          <div className="text-lg font-semibold text-[#F4F3EF] tabular-nums mt-0.5">{data.kpis.continuity_risk.toFixed(3)}</div>
         </div>
-        <div className="rounded border border-[#AAB7C8]/20 bg-[#080F1D] p-3.5">
-          <div className="text-[10px] uppercase tracking-wider text-[#AAB7C8]">Tasks</div>
-          <div className="text-lg font-semibold text-[#F4F3EF] tabular-nums">
+        <div className="cd-glass cd-glass-hover p-3.5">
+          <div className="cd-label text-[10px] uppercase tracking-[0.18em] text-[#929CAB]">Tasks</div>
+          <div className="text-lg font-semibold text-[#F4F3EF] tabular-nums mt-0.5">
             {data.tasks_summary.done}/{data.tasks_summary.total}
           </div>
         </div>
@@ -272,22 +272,22 @@ export function DashboardTab({ project, onNavigate }: DashboardTabProps) {
       {/* Main Analytics Grid */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         {/* Scene Compute & Complexity Drill-Down */}
-        <section className="lg:col-span-7 rounded border border-[#AAB7C8]/25 bg-[#080F1D] p-5 space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#AAB7C8]/15 pb-3">
+        <section className="lg:col-span-7 cd-glass p-5 sm:p-6 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#252F3D] pb-3">
             <div>
-              <h3 className="text-sm font-semibold uppercase tracking-wider text-[#C8A96B]">
+              <h3 className="cd-heading text-2xl font-medium text-[#F4F3EF]">
                 Scene Compute &amp; Risk Breakdown
               </h3>
-              <p className="text-xs text-[#AAB7C8]">Click any scene row to inspect its shot slate below.</p>
+              <p className="text-xs text-[#929CAB]">Click any scene row to inspect its shot slate below.</p>
             </div>
             <div className="flex flex-wrap gap-1">
               <button
                 type="button"
                 onClick={() => setComplexityFilter('all')}
-                className={`px-2 py-1 text-[10px] uppercase border ${
+                className={`px-2.5 py-1 rounded-[8px] cd-label text-[10px] uppercase border transition-colors ${
                   complexityFilter === 'all'
                     ? 'border-[#C8A96B] text-[#C8A96B] bg-[#C8A96B]/10'
-                    : 'border-[#AAB7C8]/25 text-[#AAB7C8]'
+                    : 'border-[#252F3D] text-[#AAB7C8] hover:border-[#AAB7C8]/50'
                 }`}
               >
                 All
@@ -297,10 +297,10 @@ export function DashboardTab({ project, onNavigate }: DashboardTabProps) {
                   key={c}
                   type="button"
                   onClick={() => setComplexityFilter(c)}
-                  className={`px-2 py-1 text-[10px] uppercase border ${
+                  className={`px-2.5 py-1 rounded-[8px] cd-label text-[10px] uppercase border transition-colors ${
                     complexityFilter === c
                       ? 'border-[#C8A96B] text-[#C8A96B] bg-[#C8A96B]/10'
-                      : 'border-[#AAB7C8]/25 text-[#AAB7C8]'
+                      : 'border-[#252F3D] text-[#AAB7C8] hover:border-[#AAB7C8]/50'
                   }`}
                 >
                   {c}
@@ -318,19 +318,19 @@ export function DashboardTab({ project, onNavigate }: DashboardTabProps) {
                   key={sc.scene_id}
                   type="button"
                   onClick={() => setSelectedSceneId(isSelected ? null : sc.scene_id)}
-                  className={`w-full text-left rounded border p-3 transition ${
+                  className={`w-full text-left rounded-[12px] border p-3.5 transition-colors ${
                     isSelected
                       ? 'border-[#C8A96B] bg-[#101827]'
-                      : 'border-[#AAB7C8]/15 bg-[#101827]/70 hover:border-[#C8A96B]/50'
+                      : 'border-[#252F3D] bg-[#101827]/65 hover:border-[#AAB7C8]/45'
                   }`}
                 >
-                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs mb-1.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs mb-2">
                     <div className="font-medium text-[#F4F3EF]">
-                      <span className="font-mono text-[#C8A96B] mr-2">
+                      <span className="cd-label text-[#C8A96B] mr-2">
                         S{String(sc.scene_number).padStart(2, '0')}
                       </span>
                       {sc.title}
-                      <span className="ml-2 text-[10px] text-[#AAB7C8] uppercase">
+                      <span className="ml-2 cd-label text-[10px] text-[#929CAB] uppercase">
                         {sc.complexity} · {sc.shot_count} shot(s)
                       </span>
                     </div>
@@ -338,9 +338,9 @@ export function DashboardTab({ project, onNavigate }: DashboardTabProps) {
                       {sc.gpu_hours.toFixed(2)} GPU-h · Diff {sc.avg_difficulty.toFixed(0)} · Risk {sc.avg_continuity_risk.toFixed(2)}
                     </div>
                   </div>
-                  <div className="h-2 w-full bg-[#030509] overflow-hidden">
+                  <div className="h-2 w-full rounded-full bg-[#030509] overflow-hidden">
                     <div
-                      className="h-full bg-[#C8A96B]"
+                      className="h-full bg-gradient-to-r from-[#315D91] via-[#AAB7C8] to-[#C8A96B]"
                       style={{ width: `${widthPct}%` }}
                     />
                   </div>
@@ -348,20 +348,20 @@ export function DashboardTab({ project, onNavigate }: DashboardTabProps) {
               );
             })}
             {filteredScenes.length === 0 && (
-              <p className="text-xs text-[#AAB7C8] py-4 text-center">No scenes match this complexity filter.</p>
+              <p className="text-xs text-[#929CAB] py-4 text-center">No scenes match this complexity filter.</p>
             )}
           </div>
 
           {selectedScene && (
-            <div className="border-t border-[#AAB7C8]/20 pt-3 space-y-2">
+            <div className="border-t border-[#252F3D] pt-3.5 space-y-2.5">
               <div className="flex items-center justify-between text-xs">
-                <span className="font-semibold uppercase tracking-wider text-[#D9E0E8]">
+                <span className="cd-label font-medium uppercase tracking-[0.14em] text-[#D9E0E8]">
                   Drill-Down: S{String(selectedScene.number).padStart(2, '0')} {selectedScene.title}
                 </span>
                 <button
                   type="button"
                   onClick={() => onNavigate('scenes')}
-                  className="text-[#C8A96B] hover:underline"
+                  className="cd-nav-font text-[#C8A96B] hover:underline"
                 >
                   Edit in Scenes &amp; Shots →
                 </button>
@@ -370,14 +370,14 @@ export function DashboardTab({ project, onNavigate }: DashboardTabProps) {
                 {selectedScene.shots.map((sh) => (
                   <div
                     key={sh.id}
-                    className="rounded border border-[#AAB7C8]/15 bg-[#030509] px-3 py-2 text-[11px]"
+                    className="rounded-[10px] border border-[#252F3D] bg-[#030509]/80 px-3 py-2 text-[11px]"
                   >
-                    <div className="flex justify-between font-mono text-[#C8A96B]">
+                    <div className="flex justify-between cd-label text-[#C8A96B]">
                       <span>Sh{String(sh.shot_number).padStart(2, '0')} · {sh.shot_type}</span>
                       <span>{sh.duration_sec}s</span>
                     </div>
                     <div className="text-[#F4F3EF] mt-0.5 truncate">{sh.description}</div>
-                    <div className="text-[#AAB7C8] mt-0.5">
+                    <div className="text-[#929CAB] mt-0.5">
                       {sh.estimated_gpu_hours.toFixed(3)}h · Risk {sh.continuity_risk.toFixed(2)}
                     </div>
                   </div>
@@ -389,15 +389,15 @@ export function DashboardTab({ project, onNavigate }: DashboardTabProps) {
 
         {/* Right Column: Budget Mix, Warnings & Activity */}
         <div className="lg:col-span-5 space-y-6">
-          <section className="rounded border border-[#AAB7C8]/25 bg-[#080F1D] p-5 space-y-3">
-            <div className="flex items-center justify-between border-b border-[#AAB7C8]/15 pb-2">
-              <h3 className="text-xs font-semibold uppercase tracking-wider text-[#D9E0E8]">
+          <section className="cd-glass p-5 space-y-3">
+            <div className="flex items-center justify-between border-b border-[#252F3D] pb-2">
+              <h3 className="cd-label text-[11px] font-medium uppercase tracking-[0.2em] text-[#D9E0E8]">
                 Budget Allocation
               </h3>
               <button
                 type="button"
                 onClick={() => onNavigate('budget')}
-                className="text-[11px] text-[#C8A96B] hover:underline"
+                className="cd-nav-font text-[11px] text-[#C8A96B] hover:underline"
               >
                 Open Budget →
               </button>
@@ -411,9 +411,9 @@ export function DashboardTab({ project, onNavigate }: DashboardTabProps) {
                       ${cat.estimated_usd.toLocaleString('en-US', { maximumFractionDigits: 0 })} ({cat.share_pct.toFixed(1)}%)
                     </span>
                   </div>
-                  <div className="h-1.5 w-full bg-[#030509]">
+                  <div className="h-1.5 w-full rounded-full bg-[#030509] overflow-hidden">
                     <div
-                      className="h-full bg-[#315D91]"
+                      className="h-full bg-gradient-to-r from-[#315D91] to-[#6550A0]"
                       style={{ width: `${Math.max(2, Math.min(100, cat.share_pct))}%` }}
                     />
                   </div>
@@ -422,21 +422,21 @@ export function DashboardTab({ project, onNavigate }: DashboardTabProps) {
             </div>
           </section>
 
-          <section className="rounded border border-[#AAB7C8]/25 bg-[#080F1D] p-5 space-y-3">
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-[#D9E0E8] border-b border-[#AAB7C8]/15 pb-2">
+          <section className="cd-glass p-5 space-y-3">
+            <h3 className="cd-label text-[11px] font-medium uppercase tracking-[0.2em] text-[#D9E0E8] border-b border-[#252F3D] pb-2">
               Critical Warnings ({data.critical_warnings.length})
             </h3>
             <div className="space-y-2 max-h-52 overflow-y-auto">
               {data.critical_warnings.map((w, idx) => (
                 <div
                   key={idx}
-                  className={`rounded border px-3 py-2 text-xs ${
+                  className={`rounded-[10px] border px-3 py-2 text-xs ${
                     w.severity === 'critical'
                       ? 'border-red-400/40 bg-red-950/25 text-red-200'
                       : 'border-[#C8A96B]/35 bg-[#C8A96B]/10 text-[#F4F3EF]'
                   }`}
                 >
-                  <span className="uppercase text-[10px] font-bold mr-2">[{w.source}]</span>
+                  <span className="cd-label uppercase text-[10px] font-semibold mr-2">[{w.source}]</span>
                   {w.message}
                 </div>
               ))}
@@ -446,8 +446,8 @@ export function DashboardTab({ project, onNavigate }: DashboardTabProps) {
             </div>
           </section>
 
-          <section className="rounded border border-[#AAB7C8]/25 bg-[#080F1D] p-5 space-y-3">
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-[#D9E0E8] border-b border-[#AAB7C8]/15 pb-2">
+          <section className="cd-glass p-5 space-y-3">
+            <h3 className="cd-label text-[11px] font-medium uppercase tracking-[0.2em] text-[#D9E0E8] border-b border-[#252F3D] pb-2">
               Recent Activity
             </h3>
             <div className="space-y-1.5 max-h-48 overflow-y-auto text-xs">
