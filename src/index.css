@@ -1,0 +1,22 @@
+@import "tailwindcss";
+
+@theme {
+  --color-cd-black: #030509;
+  --color-cd-midnight: #080F1D;
+  --color-cd-surface: #101827;
+  --color-cd-ivory: #F4F3EF;
+  --color-cd-silver: #D9E0E8;
+  --color-cd-gold: #C8A96B;
+  --color-cd-blue: #315D91;
+  --color-cd-platinum: #AAB7C8;
+}
+
+body {
+  background-color: #030509;
+  color: #F4F3EF;
+  font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+input, select, textarea {
+  color-scheme: dark;
+}

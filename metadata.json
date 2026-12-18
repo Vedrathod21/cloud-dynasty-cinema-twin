@@ -1,0 +1,6 @@
+{
+  "name": "Cloud Dynasty · Cinema Twin",
+  "description": "Production digital twin and AI film simulator for budget, GPU compute, timeline, continuity risk, shot difficulty, reasoning agent analysis, and Excel/JSON reporting.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
