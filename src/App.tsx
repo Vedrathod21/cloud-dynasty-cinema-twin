@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { DashboardTab } from './components/DashboardTab';
 import { OverviewTab } from './components/OverviewTab';
 import { ScenesShotsTab } from './components/ScenesShotsTab';
 import { CastPropsTab } from './components/CastPropsTab';
@@ -11,10 +12,12 @@ import { TimelineTab } from './components/TimelineTab';
 import { VideoPipelineTab } from './components/VideoPipelineTab';
 import { WorkflowTab } from './components/WorkflowTab';
 import { AgentTab } from './components/AgentTab';
+import { ReportsTab } from './components/ReportsTab';
 import { ProjectBar } from './components/ProjectBar';
 import type { DigitalTwinReport, ScriptAnalysisResult, SimState } from './types';
 
 type TabKey =
+  | 'dashboard'
   | 'overview'
   | 'script'
   | 'scenes'
@@ -26,9 +29,11 @@ type TabKey =
   | 'timeline'
   | 'video'
   | 'workflow'
-  | 'agent';
+  | 'agent'
+  | 'reports';
 
 const TABS: Array<{ key: TabKey; label: string }> = [
+  { key: 'dashboard', label: 'Dashboard' },
   { key: 'overview', label: 'Overview' },
   { key: 'script', label: 'Script Studio' },
   { key: 'scenes', label: 'Scenes & Shots' },
@@ -41,13 +46,14 @@ const TABS: Array<{ key: TabKey; label: string }> = [
   { key: 'video', label: 'Video' },
   { key: 'workflow', label: 'Workflow' },
   { key: 'agent', label: 'Agent' },
+  { key: 'reports', label: 'Reports' },
 ];
 
 const LOCAL_CACHE_KEY = 'cinema_twin_last_snapshot_v1';
 
 export default function App() {
   const [state, setState] = useState<SimState | null>(null);
-  const [tab, setTab] = useState<TabKey>('overview');
+  const [tab, setTab] = useState<TabKey>('dashboard');
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -335,6 +341,13 @@ export default function App() {
           <div className="mb-4 rounded border border-red-400/40 bg-red-950/30 px-4 py-2 text-xs text-red-200">
             {error}
           </div>
+        )}
+
+        {tab === 'dashboard' && (
+          <DashboardTab
+            project={project}
+            onNavigate={(nextTab) => setTab(nextTab as TabKey)}
+          />
         )}
 
         {tab === 'overview' && (
@@ -632,6 +645,7 @@ export default function App() {
             }}
           />
         )}
+        {tab === 'reports' && <ReportsTab project={project} />}
       </main>
 
       <footer className="border-t border-[#AAB7C8]/15 bg-[#080F1D] py-3 text-center text-xs text-[#AAB7C8]">

@@ -52,6 +52,13 @@ import {
   recordRevision,
   seedDefaultWorkflow,
 } from './src/lib/workflowEngine.js';
+import {
+  buildDashboardMetrics,
+  buildStructuredReport,
+  REPORT_CATALOG,
+  REPORT_TYPES,
+  type ReportType,
+} from './src/lib/reportingEngine.js';
 import { newId } from './src/lib/models.js';
 import { ProjectStore, ProjectStoreError } from './src/lib/projectStore.js';
 import { MigrationValidationError } from './src/lib/migration.js';
@@ -1120,6 +1127,46 @@ async function startServer() {
     res.setHeader('Content-Type', 'application/json');
     res.setHeader('Content-Disposition', `attachment; filename="${safeName}_state.json"`);
     res.send(JSON.stringify(store.sim.project, null, 2));
+  });
+
+  // --- Executive Dashboard & Advanced Reports ---
+  app.get('/api/dashboard', (_req: Request, res: Response) => {
+    if (!store.sim.project || !store.sim.agentReport) {
+      res.status(400).json({ error: 'No active project' });
+      return;
+    }
+    res.json(
+      buildDashboardMetrics(store.sim.project, store.listProjects(), store.sim.agentReport),
+    );
+  });
+
+  app.get('/api/reports', (_req: Request, res: Response) => {
+    res.json({ reports: REPORT_CATALOG });
+  });
+
+  app.get('/api/reports/:type', (req: Request, res: Response) => {
+    if (!store.sim.project || !store.sim.agentReport) {
+      res.status(400).json({ error: 'No active project' });
+      return;
+    }
+    const rawType = String(req.params.type || '').trim();
+    if (!(REPORT_TYPES as readonly string[]).includes(rawType)) {
+      res.status(404).json({ error: `Unknown report type "${rawType}"` });
+      return;
+    }
+    const report = buildStructuredReport(
+      store.sim.project,
+      store.sim.agentReport,
+      rawType as ReportType,
+    );
+    if (req.query.format === 'markdown') {
+      const safeName = store.sim.project.title.replace(/[^a-zA-Z0-9_-]+/g, '_') || 'CinemaTwin';
+      res.setHeader('Content-Type', 'text/markdown; charset=utf-8');
+      res.setHeader('Content-Disposition', `attachment; filename="${safeName}_${rawType}.md"`);
+      res.send(report.markdown);
+      return;
+    }
+    res.json(report);
   });
 
   if (!isProduction) {
